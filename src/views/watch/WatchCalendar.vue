@@ -1,5 +1,6 @@
 <template>
-  <div class="page-container">
+  <LoginGuard>
+    <div class="page-container">
     <h1 class="page-title">追番日历</h1>
     <el-calendar v-model="currentDate">
       <template #date-cell="{ data }">
@@ -21,11 +22,13 @@
       <el-empty v-else description="当日暂无记录" />
     </el-dialog>
   </div>
+  </LoginGuard>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { getWatchCalendar, getWatchLogsByDate } from '@/api/watch'
+import LoginGuard from '@/components/common/LoginGuard.vue'
 
 const currentDate = ref(new Date())
 const datesWithLogs = ref([])

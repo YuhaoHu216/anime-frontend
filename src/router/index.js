@@ -55,13 +55,9 @@ router.beforeEach(async (to, from, next) => {
   // 需要认证
   if (to.meta.auth) {
     const userStore = useUserStore()
-    if (!userStore.token) {
-      ElMessage.warning('请先登录')
-      return next({ path: '/login', query: { redirect: to.fullPath } })
-    }
 
     // 有 token 但无 userInfo，先获取用户信息
-    if (!userStore.userInfo) {
+    if (userStore.token && !userStore.userInfo) {
       try {
         await userStore.fetchUserInfo()
       } catch {

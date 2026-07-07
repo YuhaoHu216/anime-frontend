@@ -1,11 +1,12 @@
 <template>
-  <div class="page-container">
-    <div class="page-header">
-      <h1 class="page-title">我的收藏</h1>
-      <el-button type="primary" @click="showCreate = true">
-        <el-icon><Plus /></el-icon>新建收藏夹
-      </el-button>
-    </div>
+  <LoginGuard>
+    <div class="page-container">
+      <div class="page-header">
+        <h1 class="page-title">我的收藏</h1>
+        <el-button type="primary" @click="showCreate = true">
+          <el-icon><Plus /></el-icon>新建收藏夹
+        </el-button>
+      </div>
 
     <div v-if="loading" v-loading="loading" style="min-height:200px" />
     <template v-else>
@@ -34,6 +35,7 @@
       @close="showEdit = false"
     />
   </div>
+  </LoginGuard>
 </template>
 
 <script setup>
@@ -42,6 +44,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCollections, createCollection, updateCollection, deleteCollection } from '@/api/collection'
 import CollectionCard from '@/components/collection/CollectionCard.vue'
 import CollectionForm from '@/components/collection/CollectionForm.vue'
+import LoginGuard from '@/components/common/LoginGuard.vue'
 
 const loading = ref(false)
 const list = ref([])

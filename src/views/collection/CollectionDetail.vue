@@ -1,5 +1,6 @@
 <template>
-  <div class="page-container">
+  <LoginGuard>
+    <div class="page-container">
     <div class="page-header">
       <div>
         <el-button text @click="$router.push('/collections')">
@@ -57,6 +58,7 @@
       @moved="showMove = false; fetchData()"
     />
   </div>
+  </LoginGuard>
 </template>
 
 <script setup>
@@ -66,6 +68,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCollectionItems, getCollections, removeFromCollection } from '@/api/collection'
 import { getFileUrl } from '@/api/file'
 import CollectionMoveDialog from '@/components/collection/CollectionMoveDialog.vue'
+import LoginGuard from '@/components/common/LoginGuard.vue'
 
 const route = useRoute()
 const loading = ref(false)

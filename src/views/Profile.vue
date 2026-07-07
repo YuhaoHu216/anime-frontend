@@ -1,5 +1,6 @@
 <template>
-  <div class="page-container">
+  <LoginGuard>
+    <div class="page-container">
     <h1 class="page-title">个人中心</h1>
 
     <el-card class="profile-card">
@@ -44,6 +45,7 @@
       </el-form>
     </el-card>
   </div>
+  </LoginGuard>
 </template>
 
 <script setup>
@@ -51,6 +53,7 @@ import { ref, reactive, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { updateProfile, changePassword } from '@/api/user'
+import LoginGuard from '@/components/common/LoginGuard.vue'
 
 const userStore = useUserStore()
 const saving = ref(false)

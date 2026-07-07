@@ -1,5 +1,6 @@
 <template>
-  <div class="page-container">
+  <LoginGuard>
+    <div class="page-container">
     <div class="page-header">
       <h1 class="page-title">追番记录</h1>
       <el-button type="primary" @click="showAdd = true">
@@ -66,6 +67,7 @@
       @saved="showEdit = false; fetchData()"
     />
   </div>
+  </LoginGuard>
 </template>
 
 <script setup>
@@ -73,6 +75,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getWatchLogs, deleteWatchLog } from '@/api/watch'
 import WatchLogForm from '@/components/watch/WatchLogForm.vue'
+import LoginGuard from '@/components/common/LoginGuard.vue'
 
 const loading = ref(false)
 const list = ref([])
