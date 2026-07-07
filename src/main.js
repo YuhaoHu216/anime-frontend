@@ -1,18 +1,22 @@
 import { createApp } from 'vue'
-import App from './App.vue'
+import { createPinia } from 'pinia'
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
-import './assets/main.scss'
-import router from '@/router'
-import {createPinia} from 'pinia'
-import { createPersistedState } from 'pinia-persistedstate-plugin'
-import locale from 'element-plus/dist/locale/zh-cn.js'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import App from './App.vue'
+import router from './router'
+import { injectRouter } from './utils/request'
+import './styles/global.scss'
 
-const app = createApp(App);
-const pinia = createPinia();
-const persist = createPersistedState();
-pinia.use(persist)
+// 注入 router 到 request 拦截器（避免循环依赖）
+injectRouter(router)
+
+const pinia = createPinia()
+pinia.use(piniaPluginPersistedstate)
+
+const app = createApp(App)
 app.use(pinia)
 app.use(router)
-app.use(ElementPlus,{locale});
+app.use(ElementPlus, { locale: zhCn })
 app.mount('#app')

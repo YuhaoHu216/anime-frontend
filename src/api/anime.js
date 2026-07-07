@@ -1,34 +1,29 @@
-import request from '@/utils/request.js'
-import { useTokenStore } from '@/stores/token.js'
-//文章分类列表查询
-export const animeCategoryListService = () =>{
-   // const tokenStore = useTokenStore();
-    //在pinia里定义的响应式数据,都不用value
-    //return request.get('/anime/category',{headers:{'Authorization':tokenStore.token}})
-    return request.get('anime/category')
+import request from '@/utils/request'
+
+export function prepareAnime() {
+  return request.post('/anime/prepare')
 }
 
-//分类添加
-export const animeCategoryAddService = (categoryData) =>{
-    return request.post('/anime/add',categoryData)
-} 
-
-//分类修改
-export const animeCategoryUpdateService = (categoryData) =>{
-    return request.put('/anime/category',categoryData)
+export function searchAnime(params) {
+  return request.get('/anime/search', { params })
 }
 
-//分类删除
-export const animeCategoryDeleteService = (id) =>{
-    return request.delete('/anime/category?id='+id)
+export function getAnimeById(id) {
+  return request.get(`/anime/${id}`)
 }
 
-//获取所有番的函数
-export async function animeGetAllService(){
-    return await request.get('/anime/getAll')
+export function addAnime(data) {
+  return request.post('/anime/add', data)
 }
 
-//搜索番剧的函数
-export  async function animeSearchService(conditions){
-    return await request.get('anime/search',{params:conditions}) 
+export function updateAnime(data) {
+  return request.put('/anime/update', data)
+}
+
+export function deleteAnime(id) {
+  return request.delete(`/anime/${id}`)
+}
+
+export function submitAnime(data) {
+  return request.post('/anime/submit', data)
 }

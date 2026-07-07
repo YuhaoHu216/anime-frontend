@@ -1,58 +1,64 @@
-//定制请求的实例
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/stores/user'
 
-//导入axios 先npm install axios下载
-import axios from 'axios';
-//导入element的提示
-import {ElMessage} from 'element-plus'
-//定义一个变量,记录公共的前缀, baseURL
-// const baseURL = 'http://localhost:8081';
-const baseURL = '/api';
-const instance = axios.create({baseURL})
+const request = axios.create({
+  baseURL: '/api',
+  timeout: 15000,
+})
 
-//添加请求拦截器
-import {useTokenStore} from '@/stores/token.js'
-instance.interceptors.request.use(
-    (config)=>{
-        //请求前的回调
-        //添加token
-        const tokenStore = useTokenStore();
-        //判断有无token
-        if(tokenStore.token){
-            config.headers.Authorization = tokenStore.token
-        }
-        return config;           
-    },
-    (err)=>{
-        //请求错误的回调
-        Promise.reject(err)
+// 请求拦截器：自动附加 JWT token
+request.interceptors.request.use(
+  (config) => {
+    const userStore = useUserStore()
+    if (userStore.token) {
+      config.headers.Authorization = `Bearer ${userStore.token}`
     }
-)
-//添加响应拦截器
-// import { useRouter } from 'vue-router';
-// const router = useRouter();
-import router from '@/router'//正确导入
-instance.interceptors.response.use(
-    result=>{
-        //判断业务状态码
-        if(result.data.code===1){
-            return result.data
-        }
-        //操作失败
-        // alert(result.data.msg?result.data.msg:'服务异常')
-        ElMessage.error(result.data.msg ? result.data.msg:'服务异常')
-        //异步操作的状态转换为失败
-        return Promise.reject(result.data)
-    },
-    err=>{
-        //判断响应状态码,如果是401,则证明未登录,提示请先登录,并跳转到登录页面
-        if(err.response.status===401){
-            ElMessage.error('请先登录')
-            router.push('/login')
-        }else{
-            ElMessage.error('服务异常')
-        }
-        return Promise.reject(err);//异步的状态转化成失败的状态
-    }
+    return config
+  },
+  (error) => Promise.reject(error),
 )
 
-export default instance;
+// 用于缓存 router 引用，避免循环依赖
+let router = null
+export function injectRouter(r) {
+  router = r
+}
+
+// 响应拦截器：统一处理 Result 和错误
+request.interceptors.response.use(
+  (response) => {
+    const { data } = response
+    // 业务成功 (code === 1)
+    if (data.code === 1) {
+      return data
+    }
+    // 业务失败 (code === 0)
+    ElMessage.error(data.msg || '操作失败')
+    return Promise.reject(new Error(data.msg || '操作失败'))
+  },
+  (error) => {
+    if (error.response) {
+      const { status, data } = error.response
+      if (status === 401) {
+        ElMessage.error('未登录或登录已过期，请重新登录')
+        const userStore = useUserStore()
+        userStore.logout()
+        if (router) {
+          router.push('/login')
+        } else {
+          window.location.href = '/login'
+        }
+      } else {
+        ElMessage.error(data?.msg || `请求失败 (${status})`)
+      }
+    } else if (error.code === 'ECONNABORTED') {
+      ElMessage.error('请求超时，请稍后重试')
+    } else {
+      ElMessage.error('网络错误，请检查网络连接')
+    }
+    return Promise.reject(error)
+  },
+)
+
+export default request
