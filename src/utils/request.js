@@ -41,8 +41,13 @@ request.interceptors.response.use(
     if (error.response) {
       const { status, data } = error.response
       if (status === 401) {
-        ElMessage.error('未登录或登录已过期，请重新登录')
         const userStore = useUserStore()
+        // 本来就没有 token（未登录用户访问公开页面），静默处理
+        if (!userStore.token) {
+          return Promise.reject(error)
+        }
+        // 已登录用户 token 过期，清除状态并跳转登录页
+        ElMessage.error('登录已过期，请重新登录')
         userStore.logout()
         if (router) {
           router.push('/login')
