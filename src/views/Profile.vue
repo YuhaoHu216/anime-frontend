@@ -131,7 +131,7 @@ async function handleChangePwd() {
     pwdForm.newPassword = ''
     pwdForm.confirmPassword = ''
     userStore.logout()
-    window.location.href = '/login'
+    window.location.href = '/home'
   } catch { /* handled */ } finally {
     changing.value = false
   }

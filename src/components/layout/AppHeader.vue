@@ -68,7 +68,7 @@ async function handleCommand(cmd) {
       return
     }
     userStore.logout()
-    router.push('/login')
+    router.push('/home')
   } else if (cmd === 'profile') {
     router.push('/profile')
   } else if (cmd === 'reviews') {
