@@ -27,3 +27,7 @@ export function deleteAnime(id) {
 export function submitAnime(data) {
   return request.post('/anime/submit', data)
 }
+
+export function getMySubmissions(params) {
+  return request.get('/anime/my-submissions', { params })
+}

@@ -3,6 +3,12 @@
     <h1 class="page-title">审核管理</h1>
 
     <div class="filter-bar">
+      <el-radio-group v-model="reviewStatus" @change="handleStatusChange">
+        <el-radio-button value="">全部</el-radio-button>
+        <el-radio-button value="pending">待审核</el-radio-button>
+        <el-radio-button value="approved">已通过</el-radio-button>
+        <el-radio-button value="rejected">已驳回</el-radio-button>
+      </el-radio-group>
       <el-input v-model="searchName" placeholder="搜索动漫名称..." clearable style="width:260px" @keyup.enter="handleSearch" />
       <el-button type="primary" @click="handleSearch">搜索</el-button>
     </div>
@@ -15,6 +21,13 @@
           <el-image :src="getFileUrl(row.coverUrl)" style="width:40px;height:56px;border-radius:4px" fit="cover" />
         </template>
       </el-table-column>
+      <el-table-column label="审核状态" width="100">
+        <template #default="{ row }">
+          <el-tag :type="row.reviewStatus === 'pending' ? 'warning' : row.reviewStatus === 'approved' ? 'success' : 'danger'" size="small">
+            {{ row.reviewStatus === 'pending' ? '待审核' : row.reviewStatus === 'approved' ? '已通过' : '已驳回' }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column prop="broadcastTime" label="播出时间" width="120" />
       <el-table-column prop="bangumiScore" label="评分" width="80" />
       <el-table-column prop="episode" label="集数" width="80" />
@@ -25,12 +38,14 @@
       <el-table-column label="操作" width="260" fixed="right">
         <template #default="{ row }">
           <el-button size="small" type="primary" @click="showDetail(row)">详情</el-button>
-          <el-button size="small" type="success" @click="handleReview(row, 'approved')">通过</el-button>
-          <el-button size="small" type="danger" @click="handleReject(row)">驳回</el-button>
+          <template v-if="row.reviewStatus === 'pending'">
+            <el-button size="small" type="success" @click="handleReview(row, 'approved')">通过</el-button>
+            <el-button size="small" type="danger" @click="handleReject(row)">驳回</el-button>
+          </template>
         </template>
       </el-table-column>
     </el-table>
-    <el-empty v-if="!loading && list.length === 0" description="暂无待审核动漫" />
+    <el-empty v-if="!loading && list.length === 0" description="暂无记录" />
 
     <div class="pagination-wrap">
       <el-pagination
@@ -93,6 +108,7 @@ const total = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
 const searchName = ref('')
+const reviewStatus = ref('pending')
 
 const rejectVisible = ref(false)
 const rejectComment = ref('')
@@ -112,6 +128,7 @@ async function fetchData() {
   try {
     const params = { page: page.value, pageSize: pageSize.value }
     if (searchName.value) params.name = searchName.value
+    if (reviewStatus.value) params.reviewStatus = reviewStatus.value
     const res = await getReviews(params)
     list.value = res.data?.rows || []
     total.value = res.data?.total || 0
@@ -121,6 +138,8 @@ async function fetchData() {
 }
 
 function handleSearch() { page.value = 1; fetchData() }
+
+function handleStatusChange() { page.value = 1; fetchData() }
 
 async function handleReview(row, status) {
   try {
@@ -155,6 +174,6 @@ onMounted(fetchData)
 </script>
 
 <style lang="scss" scoped>
-.filter-bar { display: flex; gap: 12px; margin-bottom: 16px; }
+.filter-bar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
 .pagination-wrap { display: flex; justify-content: center; margin-top: 20px; }
 </style>
