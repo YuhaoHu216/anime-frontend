@@ -3,7 +3,7 @@
     <div class="page-header">
       <h1 class="page-title">动漫浏览</h1>
       <el-button v-if="userStore.isLoggedIn" type="primary" @click="$router.push('/anime/submit')">
-        <el-icon><Plus /></el-icon>提交动漫
+        <el-icon><Plus /></el-icon>{{ userStore.isAdmin ? '添加动漫' : '提交动漫' }}
       </el-button>
     </div>
     <AnimeSearchBar :tags="appStore.tags" @search="handleSearch" />

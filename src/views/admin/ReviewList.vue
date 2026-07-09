@@ -16,11 +16,15 @@
         </template>
       </el-table-column>
       <el-table-column prop="broadcastTime" label="播出时间" width="120" />
+      <el-table-column prop="bangumiScore" label="评分" width="80" />
+      <el-table-column prop="episode" label="集数" width="80" />
+      <el-table-column prop="submittedBy" label="提交人ID" width="100" />
       <el-table-column label="提交时间" width="160">
         <template #default="{ row }">{{ row.createdAt || '-' }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column label="操作" width="260" fixed="right">
         <template #default="{ row }">
+          <el-button size="small" type="primary" @click="showDetail(row)">详情</el-button>
           <el-button size="small" type="success" @click="handleReview(row, 'approved')">通过</el-button>
           <el-button size="small" type="danger" @click="handleReject(row)">驳回</el-button>
         </template>
@@ -47,6 +51,33 @@
         <el-button type="danger" :loading="reviewing" @click="doReject">驳回</el-button>
       </template>
     </el-dialog>
+
+    <!-- 详情弹窗 -->
+    <el-dialog v-model="detailVisible" title="提交详情" width="600px">
+      <el-descriptions v-if="detailRow" :column="2" border size="large">
+        <el-descriptions-item label="ID">{{ detailRow.id }}</el-descriptions-item>
+        <el-descriptions-item label="中文名">{{ detailRow.nameCn }}</el-descriptions-item>
+        <el-descriptions-item label="日文名">{{ detailRow.nameJp || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="播出时间">{{ detailRow.broadcastTime || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="评分">{{ detailRow.bangumiScore || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="集数">{{ detailRow.episode ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="封面">
+          <el-image v-if="detailRow.coverUrl" :src="getFileUrl(detailRow.coverUrl)" style="width:60px;height:84px;border-radius:4px" fit="cover" />
+          <span v-else>-</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="审核状态">
+          <el-tag :type="detailRow.reviewStatus === 'pending' ? 'warning' : detailRow.reviewStatus === 'approved' ? 'success' : 'danger'">
+            {{ detailRow.reviewStatus }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="官网">{{ detailRow.officialWebsite || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="提交人ID">{{ detailRow.submittedBy ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="标签">{{ detailRow.tags?.map(t => t.name).join('、') || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ detailRow.createdAt || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="更新时间">{{ detailRow.updatedAt || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="简介" :span="2">{{ detailRow.description || '-' }}</el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
   </div>
 </template>
 
@@ -67,6 +98,14 @@ const rejectVisible = ref(false)
 const rejectComment = ref('')
 const reviewingId = ref(null)
 const reviewing = ref(false)
+
+const detailVisible = ref(false)
+const detailRow = ref(null)
+
+function showDetail(row) {
+  detailRow.value = row
+  detailVisible.value = true
+}
 
 async function fetchData() {
   loading.value = true

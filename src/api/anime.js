@@ -9,7 +9,7 @@ export function searchAnime(params) {
 }
 
 export function getAnimeById(id) {
-  return request.get(`/anime/${id}`)
+  return request.get(`/anime/info/${id}`)
 }
 
 export function addAnime(data) {

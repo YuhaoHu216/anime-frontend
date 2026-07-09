@@ -20,7 +20,7 @@
 
     <el-menu-item index="/anime/submit">
       <el-icon><Plus /></el-icon>
-      <span>提交动漫</span>
+      <span>{{ userStore.isAdmin ? '添加动漫' : '提交动漫' }}</span>
     </el-menu-item>
 
     <el-menu-item index="/collections">
