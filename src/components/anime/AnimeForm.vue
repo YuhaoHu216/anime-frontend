@@ -15,8 +15,14 @@
 
     <el-row :gutter="20">
       <el-col :span="12">
-        <el-form-item label="播出时间" prop="broadcastTime">
-          <el-input v-model="form.broadcastTime" placeholder="如：2024年1月" />
+        <el-form-item label="放送时间" prop="broadcastTime">
+          <el-date-picker
+            v-model="form.broadcastTime"
+            type="date"
+            value-format="YYYY-MM-DD"
+            placeholder="选择放送时间"
+            style="width:100%"
+          />
         </el-form-item>
       </el-col>
       <el-col :span="6">
@@ -36,7 +42,7 @@
     </el-form-item>
 
     <el-form-item label="简介" prop="description">
-      <el-input v-model="form.description" type="textarea" :rows="4" placeholder="选填" />
+      <el-input v-model="form.description" type="textarea" :rows="4" placeholder="必填" />
     </el-form-item>
 
     <el-form-item label="标签" prop="tagIds">
@@ -45,7 +51,7 @@
       </el-select>
     </el-form-item>
 
-    <el-form-item label="封面">
+    <el-form-item label="封面" prop="cover">
       <div class="cover-upload">
         <el-upload
           :auto-upload="false"
@@ -109,10 +115,25 @@ const form = reactive({
   officialWebsite: '',
   description: '',
   tagIds: [],
+  cover: '',
 })
+
+const validateCover = (_rule, _value, callback) => {
+  if (coverUrl.value || coverFile.value) {
+    callback()
+  } else {
+    callback(new Error('请上传封面'))
+  }
+}
 
 const rules = {
   nameCn: [{ required: true, message: '请输入中文名', trigger: 'blur' }],
+  broadcastTime: [{ required: true, message: '请选择放送时间', trigger: 'change' }],
+  bangumiScore: [{ required: true, message: '请输入评分', trigger: 'blur' }],
+  episode: [{ required: true, message: '请输入总集数', trigger: 'blur' }],
+  description: [{ required: true, message: '请输入简介', trigger: 'blur' }],
+  tagIds: [{ required: true, message: '请至少选择一个标签', trigger: 'change', type: 'array', min: 1 }],
+  cover: [{ required: true, message: '请上传封面', trigger: 'change', validator: validateCover }],
 }
 
 // 编辑模式回填
@@ -129,6 +150,7 @@ watch(() => props.initialValues, (val) => {
     form.tagIds = val.tags?.map(t => t.id) || val.tagIds || []
     coverUrl.value = val.coverUrl || ''
     coverPreview.value = getFileUrl(val.coverUrl) || ''
+    form.cover = val.coverUrl ? 'exists' : ''
   }
 }, { immediate: true })
 
@@ -137,8 +159,11 @@ const coverStyle = computed(() => ({
 }))
 
 function handleFileChange(uploadFileObj) {
-  coverFile.value = uploadFileObj.raw
-  coverPreview.value = URL.createObjectURL(uploadFileObj.raw)
+  const file = uploadFileObj.raw || uploadFileObj
+  console.log('选择的文件:', file)
+  coverFile.value = file
+  coverPreview.value = URL.createObjectURL(file)
+  form.cover = 'selected'
 }
 
 async function handleSubmit() {
@@ -154,9 +179,11 @@ async function handleSubmit() {
     }
 
     // 上传封面
+    console.log('coverFile:', coverFile.value)
     if (coverFile.value) {
       uploading.value = true
       const res = await uploadFile(coverFile.value, form.id)
+      console.log('上传封面返回:', res)
       coverUrl.value = res.data
       uploading.value = false
     }
@@ -169,8 +196,8 @@ async function handleSubmit() {
 
     await props.onSubmit(submitData)
     ElMessage.success(props.isEdit ? '修改成功' : '提交成功')
-  } catch {
-    // 错误已在拦截器处理
+  } catch (err) {
+    console.error('提交失败:', err)
   } finally {
     submitting.value = false
     uploading.value = false
