@@ -15,6 +15,9 @@
             {{ loading ? '登录中...' : '登 录' }}
           </el-button>
         </el-form-item>
+        <el-form-item>
+          <el-button class="skip-btn" @click="handleSkip">先不登录，直接进入</el-button>
+        </el-form-item>
       </el-form>
       <p class="login-link">
         还没有账号？<router-link to="/register">立即注册</router-link>
@@ -44,6 +47,10 @@ const form = reactive({
 const rules = {
   account: [{ required: true, message: '请输入账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+}
+
+function handleSkip() {
+  router.push('/home')
 }
 
 async function handleLogin() {
@@ -102,6 +109,10 @@ async function handleLogin() {
 }
 
 .login-btn {
+  width: 100%;
+}
+
+.skip-btn {
   width: 100%;
 }
 
