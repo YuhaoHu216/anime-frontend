@@ -1,3 +1,4 @@
 - 查询代码文件请使用codegraph
 - 不要改动无关文件
 - 不要自行commit代码
+- 搜索代码先使用codegraph

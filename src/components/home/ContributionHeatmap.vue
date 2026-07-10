@@ -1,0 +1,309 @@
+<template>
+  <div v-loading="loading" class="heatmap-wrapper">
+    <el-card shadow="hover" class="heatmap-card">
+      <template #header>
+        <div class="heatmap-header-bar">
+          <span class="heatmap-title">追番记录</span>
+          <div class="year-selector">
+            <el-button
+              :icon="ArrowLeft"
+              :disabled="year <= minYear"
+              size="small"
+              text
+              @click="prevYear"
+            />
+            <span class="year-label">{{ year }}</span>
+            <el-button
+              :icon="ArrowRight"
+              :disabled="year >= maxYear"
+              size="small"
+              text
+              @click="nextYear"
+            />
+          </div>
+        </div>
+      </template>
+
+      <!-- 热力图：始终渲染 -->
+      <div class="heatmap-scroll">
+        <!-- 月份标签行 -->
+        <div class="heatmap-header">
+          <div class="day-labels-spacer" />
+          <div class="month-labels-row" :style="{ width: gridWidth + 'px' }">
+            <span
+              v-for="(ml, i) in monthStyles"
+              :key="i"
+              class="month-label"
+              :style="{ left: ml.left + 'px' }"
+            >
+              {{ ml.label }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 主体：星期标签 + 方格矩阵 -->
+        <div class="heatmap-body">
+          <div class="day-labels-col">
+            <span
+              v-for="(item, i) in dayLabels"
+              :key="i"
+              class="day-label"
+              :class="{ muted: !item }"
+            >{{ item || '&nbsp;' }}</span>
+          </div>
+          <div class="heatmap-grid">
+            <div v-for="(week, wi) in heatmapData.weeks" :key="wi" class="heatmap-week">
+              <el-tooltip
+                v-for="(cell, di) in week"
+                :key="di"
+                :content="cell ? `${cell.date}  ${cell.count} 集` : ''"
+                :disabled="!cell"
+                placement="top"
+                :show-after="200"
+              >
+                <div
+                  class="heatmap-cell"
+                  :class="{ future: !cell }"
+                  :style="{ backgroundColor: cell ? HEAT_COLORS[cell.level] : 'transparent' }"
+                />
+              </el-tooltip>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 图例 -->
+      <div class="heatmap-legend">
+        <span class="legend-text">少</span>
+        <span
+          v-for="(color, i) in HEAT_COLORS"
+          :key="i"
+          class="legend-cell"
+          :style="{ backgroundColor: color }"
+        />
+        <span class="legend-text">多</span>
+      </div>
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
+import { HEAT_COLORS, getAvailableYears } from '@/utils/date'
+
+const CELL_SIZE = 13
+const CELL_GAP = 3
+const CELL_STEP = CELL_SIZE + CELL_GAP
+const DAY_LABEL_WIDTH = 28
+
+const props = defineProps({
+  heatmapData: { type: Object, default: () => ({ weeks: [], monthLabels: [] }) },
+  year: { type: Number, required: true },
+  loading: { type: Boolean, default: false },
+})
+
+const emit = defineEmits(['year-change'])
+
+const availableYears = getAvailableYears()
+const minYear = availableYears[availableYears.length - 1]
+const maxYear = availableYears[0]
+
+function prevYear() {
+  if (props.year > minYear) emit('year-change', props.year - 1)
+}
+function nextYear() {
+  if (props.year < maxYear) emit('year-change', props.year + 1)
+}
+
+// 星期标签：周一至周日，只标注一三五
+const dayLabels = ['一', '', '三', '', '五', '', '日']
+
+// 计算月份标签的绝对定位（相对于 month-labels-row 起点）
+const monthStyles = computed(() => {
+  if (!props.heatmapData.monthLabels) return []
+  return props.heatmapData.monthLabels.map((ml) => ({
+    label: ml.label,
+    left: ml.colIndex * CELL_STEP,
+  }))
+})
+
+// 网格总宽度
+const gridWidth = computed(() => {
+  const len = props.heatmapData.weeks?.length || 0
+  return len > 0 ? len * CELL_STEP - CELL_GAP : 0
+})
+</script>
+
+<style lang="scss" scoped>
+.heatmap-wrapper {
+  position: relative;
+}
+
+.heatmap-card {
+  :deep(.el-card__header) {
+    padding: 14px 20px;
+  }
+  :deep(.el-card__body) {
+    padding: 12px 20px 20px;
+  }
+}
+
+.heatmap-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heatmap-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.year-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.year-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+  min-width: 48px;
+  text-align: center;
+  user-select: none;
+}
+
+/* 横向滚动容器 */
+.heatmap-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+}
+
+/* 月份标签 */
+.heatmap-header {
+  display: flex;
+  margin-bottom: 4px;
+}
+
+.day-labels-spacer {
+  width: v-bind(DAY_LABEL_WIDTH + 'px');
+  flex-shrink: 0;
+}
+
+.month-labels-row {
+  position: relative;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.month-label {
+  position: absolute;
+  top: 0;
+  font-size: 11px;
+  color: #606266;
+  white-space: nowrap;
+}
+
+/* 主体 */
+.heatmap-body {
+  display: flex;
+}
+
+.day-labels-col {
+  display: flex;
+  flex-direction: column;
+  gap: v-bind(CELL_GAP + 'px');
+  width: v-bind(DAY_LABEL_WIDTH + 'px');
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.day-label {
+  height: v-bind(CELL_SIZE + 'px');
+  line-height: v-bind(CELL_SIZE + 'px');
+  font-size: 11px;
+  color: #606266;
+  &.muted {
+    color: transparent;
+  }
+}
+
+/* 方格矩阵 */
+.heatmap-grid {
+  display: flex;
+  gap: v-bind(CELL_GAP + 'px');
+}
+
+.heatmap-week {
+  display: flex;
+  flex-direction: column;
+  gap: v-bind(CELL_GAP + 'px');
+}
+
+.heatmap-cell {
+  width: v-bind(CELL_SIZE + 'px');
+  height: v-bind(CELL_SIZE + 'px');
+  border-radius: 3px;
+  cursor: default;
+  flex-shrink: 0;
+  outline: 1px solid rgba(27, 31, 35, 0.06);
+  outline-offset: -1px;
+  transition: outline 0.1s;
+
+  &:not(.future):hover {
+    outline: 1.5px solid rgba(27, 31, 35, 0.3);
+    outline-offset: -1px;
+  }
+
+  &.future {
+    cursor: default;
+    outline: none;
+  }
+}
+
+/* 图例 */
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.legend-text {
+  font-size: 11px;
+  color: #606266;
+  margin: 0 2px;
+}
+
+.legend-cell {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  outline: 1px solid rgba(27, 31, 35, 0.06);
+  outline-offset: -1px;
+}
+
+@media (max-width: 768px) {
+  .heatmap-card {
+    :deep(.el-card__body) {
+      padding: 8px 12px 16px;
+    }
+  }
+
+  .heatmap-cell {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .year-label {
+    font-size: 14px;
+    min-width: 40px;
+  }
+}
+</style>
