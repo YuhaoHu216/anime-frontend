@@ -52,18 +52,25 @@ router.beforeEach(async (to, from, next) => {
   // 设置页面标题
   document.title = to.meta.title ? `${to.meta.title} - 动漫追番` : '动漫追番'
 
-  // 需要认证
-  if (to.meta.auth) {
-    const userStore = useUserStore()
+  const userStore = useUserStore()
 
-    // 有 token 但无 userInfo，先获取用户信息
-    if (userStore.token && !userStore.userInfo) {
-      try {
-        await userStore.fetchUserInfo()
-      } catch {
-        userStore.logout()
+  // 有 token 但无 userInfo，先获取用户信息（无论页面是否需要认证）
+  if (userStore.token && !userStore.userInfo) {
+    try {
+      await userStore.fetchUserInfo()
+    } catch {
+      userStore.logout()
+      // 仅当目标页面需要认证时才拦截跳转登录页
+      if (to.meta.auth) {
         return next({ path: '/login', query: { redirect: to.fullPath } })
       }
+    }
+  }
+
+  // 需要认证
+  if (to.meta.auth) {
+    if (!userStore.token) {
+      return next({ path: '/login', query: { redirect: to.fullPath } })
     }
 
     // 需要管理员角色
@@ -74,7 +81,7 @@ router.beforeEach(async (to, from, next) => {
   }
 
   // 已登录用户访问登录/注册页 → 跳首页
-  if ((to.name === 'Login' || to.name === 'Register') && useUserStore().token) {
+  if ((to.name === 'Login' || to.name === 'Register') && userStore.token) {
     return next({ path: '/home' })
   }
 
