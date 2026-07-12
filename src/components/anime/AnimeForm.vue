@@ -14,7 +14,7 @@
     </el-row>
 
     <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="10">
         <el-form-item label="放送时间" prop="broadcastTime">
           <el-date-picker
             v-model="form.broadcastTime"
@@ -25,12 +25,12 @@
           />
         </el-form-item>
       </el-col>
-      <el-col :span="6">
+      <el-col :span="7">
         <el-form-item label="评分" prop="bangumiScore">
           <el-input v-model="form.bangumiScore" placeholder="如：8.5" />
         </el-form-item>
       </el-col>
-      <el-col :span="6">
+      <el-col :span="7">
         <el-form-item label="总集数" prop="episode">
           <el-input-number v-model="form.episode" :min="0" placeholder="集数" controls-position="right" style="width:100%" />
         </el-form-item>
