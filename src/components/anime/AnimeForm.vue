@@ -1,5 +1,5 @@
 <template>
-  <el-form ref="formRef" :model="form" :rules="rules" label-width="100px" class="anime-form">
+  <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" class="anime-form">
     <el-row :gutter="20">
       <el-col :span="12">
         <el-form-item label="中文名" prop="nameCn">
@@ -39,6 +39,10 @@
 
     <el-form-item label="官网" prop="officialWebsite">
       <el-input v-model="form.officialWebsite" placeholder="选填" />
+    </el-form-item>
+
+    <el-form-item label="Bangumi地址" prop="bangumiUrl">
+      <el-input v-model="form.bangumiUrl" placeholder="必填，如 https://bangumi.tv/subject/123456" />
     </el-form-item>
 
     <el-form-item label="简介" prop="description">
@@ -113,6 +117,7 @@ const form = reactive({
   bangumiScore: '',
   episode: null,
   officialWebsite: '',
+  bangumiUrl: '',
   description: '',
   tagIds: [],
   cover: '',
@@ -132,6 +137,7 @@ const rules = {
   bangumiScore: [{ required: true, message: '请输入评分', trigger: 'blur' }],
   episode: [{ required: true, message: '请输入总集数', trigger: 'blur' }],
   description: [{ required: true, message: '请输入简介', trigger: 'blur' }],
+  bangumiUrl: [{ required: true, message: '请输入Bangumi地址', trigger: 'blur' }],
   tagIds: [{ required: true, message: '请至少选择一个标签', trigger: 'change', type: 'array', min: 1 }],
   cover: [{ required: true, message: '请上传封面', trigger: 'change', validator: validateCover }],
 }
@@ -146,6 +152,7 @@ watch(() => props.initialValues, (val) => {
     form.bangumiScore = val.bangumiScore || ''
     form.episode = val.episode || null
     form.officialWebsite = val.officialWebsite || ''
+    form.bangumiUrl = val.bangumiUrl || ''
     form.description = val.description || ''
     form.tagIds = val.tags?.map(t => t.id) || val.tagIds || []
     coverUrl.value = val.coverUrl || ''

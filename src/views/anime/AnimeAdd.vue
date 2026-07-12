@@ -135,6 +135,7 @@ function startEdit(row) {
     bangumiScore: row.bangumiScore,
     episode: row.episode,
     officialWebsite: row.officialWebsite,
+    bangumiUrl: row.bangumiUrl,
     description: row.description,
     coverUrl: row.coverUrl,
     tagIds: row.tags?.map(t => t.id) || [],

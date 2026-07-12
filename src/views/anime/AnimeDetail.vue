@@ -31,6 +31,11 @@
             <a :href="anime.officialWebsite" target="_blank">{{ anime.officialWebsite }}</a>
           </div>
 
+          <div v-if="anime.bangumiUrl" class="detail-link">
+            <span class="label">Bangumi：</span>
+            <a :href="anime.bangumiUrl" target="_blank">{{ anime.bangumiUrl }}</a>
+          </div>
+
           <div v-if="anime.description" class="detail-desc-text">
             <span class="label">简介：</span>
             <p>{{ anime.description }}</p>
