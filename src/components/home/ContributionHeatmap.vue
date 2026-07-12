@@ -95,7 +95,6 @@ import { HEAT_COLORS, getAvailableYears } from '@/utils/date'
 const CELL_SIZE = 13
 const CELL_GAP = 3
 const CELL_STEP = CELL_SIZE + CELL_GAP
-const DAY_LABEL_WIDTH = 28
 
 const props = defineProps({
   heatmapData: { type: Object, default: () => ({ weeks: [], monthLabels: [] }) },
@@ -119,7 +118,7 @@ function nextYear() {
 // 星期标签：周一至周日，只标注一三五
 const dayLabels = ['一', '', '三', '', '五', '', '日']
 
-// 计算月份标签的绝对定位（相对于 month-labels-row 起点）
+// 计算月份标签的绝对定位
 const monthStyles = computed(() => {
   if (!props.heatmapData.monthLabels) return []
   return props.heatmapData.monthLabels.map((ml) => ({
@@ -190,7 +189,7 @@ const gridWidth = computed(() => {
 }
 
 .day-labels-spacer {
-  width: v-bind(DAY_LABEL_WIDTH + 'px');
+  width: 28px;
   flex-shrink: 0;
 }
 
@@ -216,15 +215,15 @@ const gridWidth = computed(() => {
 .day-labels-col {
   display: flex;
   flex-direction: column;
-  gap: v-bind(CELL_GAP + 'px');
-  width: v-bind(DAY_LABEL_WIDTH + 'px');
+  gap: 3px;
+  width: 28px;
   flex-shrink: 0;
   padding-top: 1px;
 }
 
 .day-label {
-  height: v-bind(CELL_SIZE + 'px');
-  line-height: v-bind(CELL_SIZE + 'px');
+  height: 13px;
+  line-height: 13px;
   font-size: 11px;
   color: #606266;
   &.muted {
@@ -235,18 +234,18 @@ const gridWidth = computed(() => {
 /* 方格矩阵 */
 .heatmap-grid {
   display: flex;
-  gap: v-bind(CELL_GAP + 'px');
+  gap: 3px;
 }
 
 .heatmap-week {
   display: flex;
   flex-direction: column;
-  gap: v-bind(CELL_GAP + 'px');
+  gap: 3px;
 }
 
 .heatmap-cell {
-  width: v-bind(CELL_SIZE + 'px');
-  height: v-bind(CELL_SIZE + 'px');
+  width: 13px;
+  height: 13px;
   border-radius: 3px;
   cursor: default;
   flex-shrink: 0;

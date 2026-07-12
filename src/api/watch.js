@@ -25,13 +25,19 @@ export function getWatchCalendar(year, month) {
 }
 
 /**
- * 获取追番统计数据（按日聚合的集数）
- * 返回示例: [{ date: '2026-07-10', count: 5 }, ...]
- *
- * 注意：此后端接口尚未实现，当前首页使用 getWatchLogs + 客户端聚合方案。
- * 当后端实现了 GET /watch/stats?startDate=&endDate= 接口后，
- * 可直接在 Home.vue 中切换数据源，无需修改子组件。
+ * 获取追番统计数据（统计卡片 + 每日集数热力图数据）
+ * @param {string} startDate - 起始日期 yyyy-MM-dd
+ * @param {string} endDate   - 结束日期 yyyy-MM-dd
+ * @returns  { totalAnime, totalEpisodes, monthEpisodes, streakDays, dailyStats }
  */
 export function getWatchStats(startDate, endDate) {
   return request.get('/watch/stats', { params: { startDate, endDate } })
+}
+
+/**
+ * 获取最近 N 条追番记录（含动漫名称）
+ * @param {number} limit - 返回条数，默认 5
+ */
+export function getRecentLogs(limit = 5) {
+  return request.get('/watch/logs/recent', { params: { limit } })
 }

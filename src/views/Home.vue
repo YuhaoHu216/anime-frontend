@@ -30,13 +30,11 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { getWatchLogs } from '@/api/watch'
+import { getWatchStats, getRecentLogs } from '@/api/watch'
 import {
   getYearDateRange,
   buildHeatmapData,
-  getStats,
   getTodayStats,
-  getRecentLogs,
 } from '@/utils/date'
 import WelcomeBanner from '@/components/home/WelcomeBanner.vue'
 import StatCards from '@/components/home/StatCards.vue'
@@ -45,34 +43,53 @@ import TodayStatus from '@/components/home/TodayStatus.vue'
 
 const userStore = useUserStore()
 const loading = ref(false)
-const watchLogs = ref([])
+const dailyStats = ref([])
+const recentLogs = ref([])
 const selectedYear = ref(new Date().getFullYear())
 
-// 热力图数据：始终构建全年网格（无数据则全为灰色空位）
-const heatmapData = computed(() => {
-  const dailyCountMap = new Map()
-  for (const log of watchLogs.value) {
-    if (!log.watchDate) continue
-    const prev = dailyCountMap.get(log.watchDate) || 0
-    dailyCountMap.set(log.watchDate, prev + (log.epCount || 0))
-  }
-  return buildHeatmapData(dailyCountMap, selectedYear.value)
+// 统计数据（直接来自 API）
+const stats = ref({
+  totalAnime: 0,
+  totalEpisodes: 0,
+  monthEpisodes: 0,
+  streakDays: 0,
 })
 
-const stats = computed(() => getStats(watchLogs.value))
-const todayStats = computed(() => getTodayStats(watchLogs.value))
-const recentLogs = computed(() => getRecentLogs(watchLogs.value, 5))
+// 热力图数据：用 ref + watch 保证显式更新
+const heatmapData = ref({ weeks: [], monthLabels: [] })
 
-// 获取追番数据
+function updateHeatmap() {
+  heatmapData.value = buildHeatmapData(dailyStats.value, selectedYear.value)
+}
+
+watch([dailyStats, selectedYear], () => updateHeatmap(), { immediate: true })
+
+// 今日状态（从最近记录中计算）
+const todayStats = computed(() => getTodayStats(recentLogs.value))
+
+// 获取数据
 async function fetchData() {
   if (!userStore.isLoggedIn) return
   loading.value = true
   try {
     const { startDate, endDate } = getYearDateRange(selectedYear.value)
-    const res = await getWatchLogs({ startDate, endDate, pageSize: 9999 })
-    watchLogs.value = res.data?.rows || []
+    const [statsRes, recentRes] = await Promise.all([
+      getWatchStats(startDate, endDate),
+      getRecentLogs(5),
+    ])
+    // 更新统计数据
+    const data = statsRes.data
+    stats.value = {
+      totalAnime: data.totalAnime ?? 0,
+      totalEpisodes: data.totalEpisodes ?? 0,
+      monthEpisodes: data.monthEpisodes ?? 0,
+      streakDays: data.streakDays ?? 0,
+    }
+    dailyStats.value = data.dailyStats || []
+    recentLogs.value = recentRes.data || []
   } catch {
-    watchLogs.value = []
+    dailyStats.value = []
+    recentLogs.value = []
   } finally {
     loading.value = false
   }
@@ -85,7 +102,7 @@ function handleYearChange(year) {
 
 // 登录后自动拉取数据
 watch(() => userStore.isLoggedIn, (val) => {
-  if (val && watchLogs.value.length === 0) fetchData()
+  if (val && dailyStats.value.length === 0 && recentLogs.value.length === 0) fetchData()
 })
 
 onMounted(fetchData)

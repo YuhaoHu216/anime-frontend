@@ -87,11 +87,19 @@ export const HEAT_COLORS = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39
 
 /**
  * 构建热力图数据（始终生成全年完整网格，无数据则全为 0 级灰色）
- * @param {Map<string, number>} dailyCountMap - dateStr -> 当天集数
+ * @param {Array<{date:string,count:number}>} dailyStats - 每日统计数据数组
  * @param {number} year - 目标年份
  * @returns {{ weeks: Array<Array<{date:string,count:number,level:number}|null>>, monthLabels: Array<{label:string,colIndex:number}> }}
  */
-export function buildHeatmapData(dailyCountMap, year) {
+export function buildHeatmapData(dailyStats, year) {
+  // 从 dailyStats 数组构建 date -> count 映射
+  const dailyCountMap = new Map()
+  if (dailyStats && dailyStats.length > 0) {
+    for (const item of dailyStats) {
+      dailyCountMap.set(item.date, item.count || 0)
+    }
+  }
+
   const now = new Date()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
@@ -127,13 +135,17 @@ export function buildHeatmapData(dailyCountMap, year) {
       const dateStr = formatDate(cursor)
       const isFuture = cursor > today
 
-      // 记录月份标签（每列只检查周一）
+      // 记录月份标签（每列只检查周一，且只记录目标年份内的月份）
       if (day === 0) {
         const m = cursor.getMonth()
+        const y = cursor.getFullYear()
         if (m !== lastMonth) {
           lastMonth = m
-          const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
-          monthLabels.push({ label: monthNames[m], colIndex })
+          // 跳过不属于目标年份的月份（如上一年12月），避免与1月标签重叠
+          if (y === year) {
+            const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+            monthLabels.push({ label: monthNames[m], colIndex })
+          }
         }
       }
 
@@ -156,6 +168,7 @@ export function buildHeatmapData(dailyCountMap, year) {
  * 聚合统计数据
  * @param {Array} watchLogs - 追番记录数组
  * @returns {{ totalAnime: number, totalEpisodes: number, monthEpisodes: number, streakDays: number }}
+ * @deprecated 后端已提供 GET /watch/stats 接口，首页不再使用此函数
  */
 export function getStats(watchLogs) {
   if (!watchLogs || watchLogs.length === 0) {
@@ -214,6 +227,7 @@ export function getTodayStats(watchLogs) {
  * @param {Array} watchLogs
  * @param {number} n
  * @returns {Array}
+ * @deprecated 后端已提供 GET /watch/logs/recent 接口，首页不再使用此函数
  */
 export function getRecentLogs(watchLogs, n = 5) {
   if (!watchLogs || watchLogs.length === 0) return []
