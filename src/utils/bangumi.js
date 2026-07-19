@@ -1,0 +1,71 @@
+/**
+ * Bangumi（番组计划）URL 解析工具
+ */
+
+const URL_PATTERNS = [
+  /bangumi\.tv\/subject\/(\d+)/,
+  /bgm\.tv\/subject\/(\d+)/,
+  /api\.bgm\.tv\/.*?subjects\/(\d+)/,
+]
+
+/**
+ * 从 Bangumi URL 中提取 subject ID
+ * @param {string} url - Bangumi URL 或纯数字 ID
+ * @returns {string|null} subject ID，无法识别时返回 null
+ */
+export function extractSubjectId(url) {
+  if (!url) return null
+
+  // 纯数字 ID
+  if (/^\d+$/.test(url.trim())) {
+    return url.trim()
+  }
+
+  for (const pattern of URL_PATTERNS) {
+    const match = url.match(pattern)
+    if (match) return match[1]
+  }
+
+  return null
+}
+
+/**
+ * 判断是否为有效的 Bangumi URL
+ * @param {string} url
+ * @returns {boolean}
+ */
+export function isValidBangumiUrl(url) {
+  return extractSubjectId(url) !== null
+}
+
+/**
+ * 去除 HTML 标签，保留纯文本
+ * @param {string} html
+ * @returns {string}
+ */
+export function stripHtmlTags(html) {
+  if (!html) return ''
+  return html.replace(/<[^>]*>/g, '').trim()
+}
+
+/**
+ * 从 Bangumi infobox 中提取官网链接
+ * @param {Array} infobox - Bangumi API 返回的 infobox 数组
+ * @returns {string|null}
+ */
+export function extractWebsiteFromInfobox(infobox) {
+  if (!Array.isArray(infobox)) return null
+
+  const websiteKeys = ['官方网站', 'Official Website', '官网', '公式サイト']
+
+  for (const item of infobox) {
+    if (websiteKeys.includes(item.key)) {
+      if (typeof item.value === 'string') return item.value
+      if (Array.isArray(item.value) && item.value.length > 0) {
+        return item.value[0].v || item.value[0]
+      }
+    }
+  }
+
+  return null
+}

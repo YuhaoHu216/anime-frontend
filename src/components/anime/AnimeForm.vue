@@ -105,7 +105,18 @@
     </el-form-item>
 
     <el-form-item label="Bangumi地址" prop="bangumiUrl">
-      <el-input v-model="form.bangumiUrl" placeholder="必填，如 https://bangumi.tv/subject/123456" />
+      <div class="bangumi-url-row">
+        <el-input v-model="form.bangumiUrl" placeholder="必填，如 https://bangumi.tv/subject/123456" />
+        <el-button
+          type="success"
+          :loading="parsing"
+          :disabled="!form.bangumiUrl || parsing"
+          @click="handleParseBangumi"
+        >
+          {{ parsing ? '解析中...' : '解析' }}
+        </el-button>
+      </div>
+      <p class="bangumi-hint">仅在本地启动前端并开启 Clash 代理时可用解析功能</p>
     </el-form-item>
 
     <el-form-item label="简介" prop="description">
@@ -154,6 +165,8 @@ import { useAppStore } from '@/stores/app'
 import { prepareAnime } from '@/api/anime'
 import { uploadFile } from '@/api/file'
 import { getFileUrl } from '@/api/file'
+import { extractSubjectId, extractWebsiteFromInfobox } from '@/utils/bangumi'
+import { fetchSubjectById, fetchImageAsBlob } from '@/api/bangumi'
 
 const props = defineProps({
   initialValues: { type: Object, default: () => ({}) },
@@ -171,6 +184,7 @@ const uploading = ref(false)
 const coverFile = ref(null)
 const coverPreview = ref('')
 const coverUrl = ref('')
+const parsing = ref(false) // Bangumi 解析 loading 状态
 
 // 评分快速选择器
 const pickerVisible = ref(false)
@@ -267,6 +281,58 @@ const coverStyle = computed(() => ({
   backgroundImage: coverPreview.value ? `url(${coverPreview.value})` : 'none',
 }))
 
+// Bangumi 地址解析：前端直连 Bangumi API 获取信息并自动填充表单
+async function handleParseBangumi() {
+  const subjectId = extractSubjectId(form.bangumiUrl)
+  if (!subjectId) {
+    ElMessage.warning('无法识别 Bangumi 地址，请检查 URL 格式')
+    return
+  }
+
+  parsing.value = true
+  try {
+    const subject = await fetchSubjectById(subjectId)
+
+    // Bangumi API 原始字段 → 表单字段
+    if (subject.name_cn) form.nameCn = subject.name_cn
+    if (subject.name) form.nameJp = subject.name
+    if (subject.summary) form.description = subject.summary.replace(/<[^>]*>/g, '').trim()
+    if (subject.date) form.broadcastTime = subject.date
+    if (subject.eps) form.episode = subject.eps
+    if (subject.rating?.score) form.bangumiScore = String(subject.rating.score)
+    form.bangumiUrl = `https://bangumi.tv/subject/${subjectId}`
+
+    // infobox 中提取官网
+    const website = extractWebsiteFromInfobox(subject.infobox)
+    if (website) form.officialWebsite = website
+
+    // 下载封面
+    const imageUrl = subject.images?.large || subject.images?.common
+    if (imageUrl) {
+      try {
+        const blob = await fetchImageAsBlob(imageUrl)
+        if (blob && blob.type.startsWith('image/')) {
+          const fileName = imageUrl.split('/').pop() || 'cover.jpg'
+          const file = new File([blob], fileName, { type: blob.type })
+          coverFile.value = file
+          coverPreview.value = URL.createObjectURL(blob)
+          form.cover = 'selected'
+        }
+      } catch (imgErr) {
+        console.warn('封面下载失败:', imgErr)
+        ElMessage.warning('封面自动下载失败，请手动上传')
+      }
+    }
+
+    ElMessage.success('解析成功，信息已自动填入')
+  } catch (err) {
+    console.error('Bangumi 解析失败:', err)
+    ElMessage.error(err.message || '解析失败，请检查网络连接')
+  } finally {
+    parsing.value = false
+  }
+}
+
 function handleFileChange(uploadFileObj) {
   const file = uploadFileObj.raw || uploadFileObj
   console.log('选择的文件:', file)
@@ -317,6 +383,19 @@ async function handleSubmit() {
 <style lang="scss" scoped>
 .anime-form {
   max-width: 800px;
+}
+
+.bangumi-url-row {
+  display: flex;
+  gap: 8px;
+
+  .el-input { flex: 1; }
+}
+
+.bangumi-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #a8abb2;
 }
 
 .cover-upload {
