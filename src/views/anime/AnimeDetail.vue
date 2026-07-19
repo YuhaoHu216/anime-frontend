@@ -4,7 +4,7 @@
     <template v-else-if="anime">
       <div class="detail-layout">
         <div class="detail-cover">
-          <img :src="coverSrc" :alt="anime.nameCn" />
+          <el-image :src="coverSrc" :alt="anime.nameCn" :preview-src-list="[coverSrc]" fit="cover" :initial-index="0" />
         </div>
         <div class="detail-info">
           <h1 class="detail-title">{{ anime.nameCn }}</h1>
@@ -166,6 +166,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .detail-layout {
   display: flex;
+  align-items: flex-start;
   gap: 32px;
 
   @media (max-width: 768px) {
@@ -179,12 +180,12 @@ onMounted(() => {
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  cursor: pointer;
 
-  img {
+  .el-image {
     width: 100%;
-    aspect-ratio: 7/10;
-    object-fit: cover;
     display: block;
+    aspect-ratio: 7/10;
   }
 }
 
