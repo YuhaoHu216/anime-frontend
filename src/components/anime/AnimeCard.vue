@@ -72,7 +72,7 @@ function onImgError() {
 
 .card-cover {
   position: relative;
-  aspect-ratio: 3/4;
+  aspect-ratio: 7/10;
   overflow: hidden;
   background: #f0f0f0;
 

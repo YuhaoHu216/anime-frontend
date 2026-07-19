@@ -182,7 +182,7 @@ onMounted(() => {
 
   img {
     width: 100%;
-    aspect-ratio: 3/4;
+    aspect-ratio: 7/10;
     object-fit: cover;
     display: block;
   }
