@@ -27,12 +27,75 @@
       </el-col>
       <el-col :span="7">
         <el-form-item label="评分" prop="bangumiScore">
-          <el-input v-model="form.bangumiScore" placeholder="如：8.5" />
+          <el-popover
+            placement="bottom-start"
+            :width="200"
+            trigger="click"
+            :visible="pickerVisible"
+            @hide="pickerVisible = false"
+          >
+            <template #reference>
+              <el-input
+                v-model="form.bangumiScore"
+                placeholder="如：8.5"
+                @focus="pickerVisible = true"
+                @blur="onInputBlur"
+              />
+            </template>
+            <div class="score-picker-panel" @mousedown.prevent>
+              <div class="score-picker-step">1. 选择整数位</div>
+              <div class="score-picker-options">
+                <span
+                  v-for="i in scoreIntegerOptions"
+                  :key="i"
+                  :class="['score-option', { active: scoreInteger === i }]"
+                  @click="onScoreIntChange(i)"
+                >{{ i }}</span>
+              </div>
+              <template v-if="scoreInteger !== null">
+                <div class="score-picker-step">2. 选择小数位</div>
+                <div class="score-picker-options">
+                  <span
+                    v-for="i in 10"
+                    :key="i - 1"
+                    :class="['score-option', 'score-option-dec', { active: scoreDecimal === i - 1 }]"
+                    @click="onScoreDecChange(i - 1)"
+                  >{{ i - 1 }}</span>
+                </div>
+              </template>
+            </div>
+          </el-popover>
         </el-form-item>
       </el-col>
       <el-col :span="7">
         <el-form-item label="总集数" prop="episode">
-          <el-input-number v-model="form.episode" :min="0" placeholder="集数" controls-position="right" style="width:100%" />
+          <el-popover
+            placement="bottom-start"
+            :width="220"
+            trigger="click"
+            :visible="episodePickerVisible"
+            @hide="episodePickerVisible = false"
+          >
+            <template #reference>
+              <el-input
+                v-model="form.episode"
+                placeholder="集数"
+                @focus="episodePickerVisible = true"
+                @blur="onEpisodeInputBlur"
+              />
+            </template>
+            <div class="score-picker-panel" @mousedown.prevent>
+              <div class="score-picker-step">常用集数</div>
+              <div class="score-picker-options">
+                <span
+                  v-for="n in commonEpisodes"
+                  :key="n"
+                  :class="['score-option', { active: form.episode === n }]"
+                  @click="onEpisodePick(n)"
+                >{{ n }}</span>
+              </div>
+            </div>
+          </el-popover>
         </el-form-item>
       </el-col>
     </el-row>
@@ -108,6 +171,45 @@ const uploading = ref(false)
 const coverFile = ref(null)
 const coverPreview = ref('')
 const coverUrl = ref('')
+
+// 评分快速选择器
+const pickerVisible = ref(false)
+const scoreInteger = ref(null)
+const scoreDecimal = ref(null)
+const scoreIntegerOptions = [5, 6, 7, 8, 9]
+
+function onScoreIntChange(val) {
+  scoreInteger.value = val
+  scoreDecimal.value = null
+  form.bangumiScore = String(val)
+}
+
+function onScoreDecChange(val) {
+  scoreDecimal.value = val
+  form.bangumiScore = `${scoreInteger.value}.${val}`
+  pickerVisible.value = false
+}
+
+function onInputBlur() {
+  setTimeout(() => {
+    pickerVisible.value = false
+  }, 200)
+}
+
+// 总集数快速选择器
+const episodePickerVisible = ref(false)
+const commonEpisodes = [1, 2, 12, 13, 16, 22, 24]
+
+function onEpisodePick(n) {
+  form.episode = n
+  episodePickerVisible.value = false
+}
+
+function onEpisodeInputBlur() {
+  setTimeout(() => {
+    episodePickerVisible.value = false
+  }, 200)
+}
 
 const form = reactive({
   id: null,
@@ -253,4 +355,51 @@ async function handleSubmit() {
 }
 
 .upload-success { color: #67c23a; }
+
+.score-picker-panel {
+  padding: 4px 0;
+}
+
+.score-picker-step {
+  font-size: 12px;
+  color: #909399;
+  padding: 4px 12px;
+}
+
+.score-picker-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px;
+}
+
+.score-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #606266;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #ecf5ff;
+    color: #409eff;
+  }
+
+  &.active {
+    background: #409eff;
+    color: #fff;
+  }
+}
+
+.score-option-dec {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
 </style>
