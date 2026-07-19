@@ -1,6 +1,6 @@
 <template>
-  <el-dialog :model-value="true" :title="isEdit ? '编辑追番记录' : '添加追番记录'" width="500px" @close="$emit('close')">
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
+  <el-dialog :model-value="true" :title="isEdit ? '编辑追番记录' : '添加追番记录'" width="650px" @close="$emit('close')">
+    <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
       <el-form-item label="动漫" prop="animeId">
         <el-select
           v-model="form.animeId"
@@ -160,7 +160,7 @@ async function handleSubmit() {
 
 <style lang="scss" scoped>
 .ep-hint {
-  margin: -8px 0 8px;
+  margin: 0 0 8px;
   font-size: 12px;
   color: #909399;
   line-height: 1.5;
