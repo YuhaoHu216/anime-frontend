@@ -124,9 +124,7 @@
     </el-form-item>
 
     <el-form-item label="标签" prop="tagIds">
-      <el-select v-model="form.tagIds" multiple placeholder="选择标签" filterable>
-        <el-option v-for="tag in tags" :key="tag.id" :label="tag.name" :value="tag.id" />
-      </el-select>
+      <TagSelector v-model="form.tagIds" />
     </el-form-item>
 
     <el-form-item label="剧集信息">
@@ -216,7 +214,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import { useAppStore } from '@/stores/app'
+import TagSelector from '@/components/anime/TagSelector.vue'
 import { prepareAnime } from '@/api/anime'
 import { uploadFile } from '@/api/file'
 import { getFileUrl } from '@/api/file'
@@ -230,9 +228,6 @@ const props = defineProps({
   submitText: { type: String, default: '提交' },
   onSubmit: { type: Function, required: true },
 })
-
-const appStore = useAppStore()
-const tags = computed(() => appStore.tags)
 
 const formRef = ref(null)
 const submitting = ref(false)
