@@ -152,7 +152,7 @@ onMounted(fetchData)
 }
 
 .share-main {
-  max-width: 860px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 32px 20px;
   display: flex;
