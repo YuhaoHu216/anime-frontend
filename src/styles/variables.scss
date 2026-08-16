@@ -1,14 +1,41 @@
-// Element Plus 主题变量覆盖
-$--el-color-primary: #409eff;
+// ===== 元气蜜桃 · 小清新设计 token =====
+
+// 主色
+$color-primary: #ff8a5c;        // 蜜桃橙（主色）
+$color-primary-light: #ffb37d;  // 渐变浅端
+$color-coral: #ff8a80;          // 珊瑚（危险/连载中角标）
+$color-mint: #5cbf95;           // 薄荷（成功）
+$color-lemon: #e6a23c;          // 柠檬（警告）
+
+// 背景
+$bg-color: #fff6f1;             // 页面奶白
+$bg-card: #ffffff;              // 卡片白
+$bg-sidebar: #fff8f3;           // 侧边栏奶白
+$bg-pill: #ffe8da;              // 浅底点缀（选中态）
+$bg-pill-soft: #fff0e5;         // 更浅底（tag 底色）
+
+// 文字
+$text-primary: #5c4b55;         // 暖棕主文字
+$text-secondary: #9a8477;       // 次级文字
+$text-tertiary: #b79b8f;        // 弱化文字
+
+// 边框
+$border-color: #f5e6dc;
+
+// 圆角
+$radius-card: 14px;
+$radius-base: 8px;
+$radius-round: 999px;
+
+// 阴影
+$shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.06);
+$shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.1);
+
+// 主色渐变
+$gradient-primary: linear-gradient(135deg, $color-primary-light, $color-primary);
 
 // 布局
 $sidebar-width: 260px;
 $sidebar-collapsed-width: 64px;
 $header-height: 60px;
 $mobile-breakpoint: 768px;
-
-// 颜色
-$bg-color: #f5f7fa;
-$text-primary: #303133;
-$text-secondary: #909399;
-$border-color: #dcdfe6;
