@@ -58,15 +58,15 @@ function onImgError() {
 <style lang="scss" scoped>
 .anime-card {
   background: #fff;
-  border-radius: 8px;
+  border-radius: 14px;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
   }
 }
 
@@ -76,11 +76,7 @@ function onImgError() {
   overflow: hidden;
   background: #f0f0f0;
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  img { width: 100%; height: 100%; object-fit: cover; }
 }
 
 .card-status {
@@ -88,23 +84,21 @@ function onImgError() {
   top: 8px;
   right: 8px;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 12px;
   color: #fff;
 }
 
-.status-airing { background: #67c23a; }
-.status-finished { background: #909399; }
+.status-airing { background: #ff8a80; }
+.status-finished { background: #9a8477; }
 .status-upcoming { background: #e6a23c; }
 
-.card-info {
-  padding: 12px;
-}
+.card-info { padding: 12px; }
 
 .card-title {
   font-size: 15px;
   font-weight: 600;
-  color: #303133;
+  color: #5c4b55;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -112,7 +106,7 @@ function onImgError() {
 
 .card-subtitle {
   font-size: 12px;
-  color: #909399;
+  color: #b79b8f;
   margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -125,14 +119,14 @@ function onImgError() {
   gap: 12px;
   margin-top: 8px;
   font-size: 13px;
-  color: #606266;
+  color: #9a8477;
 }
 
 .card-score {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #e6a23c;
+  color: #ffb37d;
 }
 
 .card-tags {
@@ -140,5 +134,11 @@ function onImgError() {
   gap: 4px;
   margin-top: 8px;
   flex-wrap: wrap;
+
+  :deep(.el-tag) {
+    background: #fff0e5;
+    color: #ff8a5c;
+    border-color: #ffe0c9;
+  }
 }
 </style>
