@@ -28,3 +28,6 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Superpowers 运行时状态（brainstorm 会话等临时文件）
+.superpowers/
