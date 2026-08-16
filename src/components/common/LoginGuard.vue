@@ -4,7 +4,7 @@
   </div>
   <div v-else class="login-guard">
     <div class="login-guard-card">
-      <el-icon :size="64" color="#c0c4cc"><UserFilled /></el-icon>
+      <el-icon :size="64" color="#ffd3ae"><UserFilled /></el-icon>
       <p class="login-guard-text">请登录后查看此内容</p>
       <el-button type="primary" size="large" @click="handleLogin">去登录</el-button>
     </div>
@@ -44,6 +44,6 @@ function handleLogin() {
 .login-guard-text {
   margin: 16px 0 24px;
   font-size: 16px;
-  color: #909399;
+  color: #9a8477;
 }
 </style>
