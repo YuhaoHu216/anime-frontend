@@ -60,36 +60,25 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.app-layout {
-  height: 100vh;
-}
+.app-layout { height: 100vh; }
 
 .aside-desktop {
-  background: #304156;
+  background: #fff8f3;
+  border-right: 1px solid #f5e6dc;
   transition: width 0.3s;
   overflow: hidden;
 
-  @media (max-width: 768px) {
-    display: none;
-  }
+  @media (max-width: 768px) { display: none; }
 }
 
-.main-container {
-  flex-direction: column;
-}
+.main-container { flex-direction: column; }
 
 .main-content {
-  background: #f5f7fa;
+  background: #fff6f1;
   overflow-y: auto;
   padding: 0;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

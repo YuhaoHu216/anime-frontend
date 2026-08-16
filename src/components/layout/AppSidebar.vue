@@ -4,9 +4,9 @@
     :collapse="collapsed"
     :router="true"
     class="app-sidebar"
-    background-color="#304156"
-    text-color="#bfcbd9"
-    active-text-color="#409eff"
+    background-color="#FFF8F3"
+    text-color="#9A8477"
+    active-text-color="#FF8A5C"
   >
     <el-menu-item index="/home">
       <el-icon><HomeFilled /></el-icon>
@@ -81,13 +81,27 @@ const activeMenu = computed(() => {
   height: 100%;
   border-right: none;
 
-  &:not(.el-menu--collapse) {
-    width: 260px;
+  &:not(.el-menu--collapse) { width: 260px; }
+
+  :deep(.el-menu-item) {
+    color: #9a8477;
+    border-radius: 10px;
+
+    &:hover {
+      background: #fff0e5;
+      color: #ff8a5c;
+    }
+
+    &.is-active {
+      background: #ffe8da;
+      color: #ff8a5c;
+      font-weight: 600;
+    }
   }
 }
 
 .menu-divider {
   margin: 8px 20px;
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: #f5e6dc;
 }
 </style>

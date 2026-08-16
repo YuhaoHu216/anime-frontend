@@ -86,41 +86,29 @@ async function handleCommand(cmd) {
   justify-content: space-between;
   height: 60px;
   background: #fff;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid #f5e6dc;
   padding: 0 20px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+.header-left { display: flex; align-items: center; gap: 12px; }
 
 .menu-toggler {
   cursor: pointer;
-  color: #606266;
-  &:hover { color: #409eff; }
+  color: #9a8477;
+  &:hover { color: #ff8a5c; }
 }
 
-.header-logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.header-logo { display: flex; align-items: center; gap: 8px; }
 
 .logo-text {
   font-size: 18px;
   font-weight: 700;
-  color: #409eff;
+  color: #ff8a5c;
   letter-spacing: 1px;
 }
 
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.header-right { display: flex; align-items: center; gap: 8px; }
 
 .user-info {
   display: flex;
@@ -131,12 +119,12 @@ async function handleCommand(cmd) {
   border-radius: 6px;
   transition: background 0.2s;
 
-  &:hover { background: #f5f7fa; }
+  &:hover { background: #fff0e5; }
 }
 
 .username {
   font-size: 14px;
-  color: #303133;
+  color: #5c4b55;
   max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
