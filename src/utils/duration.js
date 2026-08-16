@@ -12,6 +12,14 @@ export function parseDurationToSeconds(str) {
   if (typeof str === 'number') return Math.round(str)
   const s = String(str).trim()
   if (!s) return null
+  // 冒号格式 "HH:MM:SS" / "MM:SS"
+  if (s.includes(':')) {
+    const parts = s.split(':').map(Number)
+    if (parts.some(isNaN)) return null
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    if (parts.length === 2) return parts[0] * 60 + parts[1]
+    return null
+  }
   // 纯数字视为秒
   if (/^\d+(\.\d+)?$/.test(s)) return Math.round(parseFloat(s))
 

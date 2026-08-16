@@ -21,6 +21,18 @@
             </el-descriptions-item>
           </el-descriptions>
 
+          <div v-if="userStore.isLoggedIn" class="watch-progress">
+            <span class="label">我的追番进度：</span>
+            <template v-if="watchProgress.maxEpEnd > 0">
+              <span>已看到第 {{ watchProgress.maxEpEnd }} 集<template v-if="anime.episode"> / 共 {{ anime.episode }} 集</template></span>
+              <span v-if="watchProgress.watchedEpNos?.length"> · 共看 {{ watchProgress.watchedEpNos.length }} 集（含番外）</span>
+            </template>
+            <template v-else-if="watchProgress.watchedEpNos?.length">
+              <span>已看番外 {{ watchProgress.watchedEpNos.length }} 集</span>
+            </template>
+            <span v-else>尚未追番</span>
+          </div>
+
           <div v-if="anime.tags?.length" class="detail-tags">
             <span class="label">标签：</span>
             <el-tag v-for="tag in anime.tags" :key="tag.id" type="info" effect="plain">{{ tag.name }}</el-tag>
@@ -48,8 +60,14 @@
 
           <div v-if="anime.episodes?.length" class="episode-section">
             <h3 class="episode-title">剧集列表</h3>
-            <el-table :data="anime.episodes" border size="small">
+            <el-table :data="anime.episodes" border size="small" :row-class-name="episodeRowClass">
               <el-table-column prop="epNo" label="集数" width="90" />
+              <el-table-column label="状态" width="80">
+                <template #default="{ row }">
+                  <el-tag v-if="isWatchedEp(row)" type="success" size="small">已看</el-tag>
+                  <span v-else class="ep-unwatched">未看</span>
+                </template>
+              </el-table-column>
               <el-table-column prop="name" label="集名" min-width="200">
                 <template #default="{ row }">{{ row.name || '-' }}</template>
               </el-table-column>
@@ -98,7 +116,7 @@
         :anime-id="anime.id"
         :anime-name="anime.nameCn"
         @close="showWatchLog = false"
-        @saved="showWatchLog = false"
+        @saved="showWatchLog = false; loadWatchProgress()"
       />
     </template>
     <el-empty v-else description="动漫不存在" />
@@ -112,6 +130,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { getAnimeById, deleteAnime } from '@/api/anime'
 import { getCollections, addToCollection } from '@/api/collection'
+import { getWatchProgress } from '@/api/watch'
 import { getFileUrl } from '@/api/file'
 import { formatSecondsToDuration } from '@/utils/duration'
 import { REVIEW_STATUS_MAP } from '@/utils/constants'
@@ -127,6 +146,7 @@ const collections = ref([])
 const selectedCollection = ref(null)
 const showAddCollection = ref(false)
 const showWatchLog = ref(false)
+const watchProgress = ref({ maxEpEnd: 0, watchedEpNos: [] })
 
 const coverSrc = computed(() => getFileUrl(anime.value?.coverUrl))
 
@@ -142,9 +162,27 @@ async function fetchDetail() {
   try {
     const res = await getAnimeById(route.params.id)
     anime.value = res.data
+    loadWatchProgress()
   } catch { /* handled */ } finally {
     loading.value = false
   }
+}
+
+async function loadWatchProgress() {
+  if (!userStore.isLoggedIn || !anime.value) return
+  try {
+    const res = await getWatchProgress(anime.value.id)
+    watchProgress.value = res.data || { maxEpEnd: 0, watchedEpNos: [] }
+  } catch { /* ignore */ }
+}
+
+function isWatchedEp(row) {
+  const no = String(row.epNo || '').trim()
+  return watchProgress.value.watchedEpNos?.includes(no) || false
+}
+
+function episodeRowClass({ row }) {
+  return isWatchedEp(row) ? 'watched-row' : ''
 }
 
 async function loadCollections() {
@@ -227,6 +265,17 @@ onMounted(() => {
 
 .episode-section { margin-top: 24px; }
 .episode-title { font-size: 16px; font-weight: 600; color: #303133; margin-bottom: 12px; }
+
+.watch-progress {
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: #f4f4f5;
+  border-radius: 6px;
+  color: #606266;
+  .label { font-weight: 600; color: #606266; margin-right: 8px; }
+}
+.ep-unwatched { color: #c0c4cc; font-size: 12px; }
+:deep(.watched-row) { background-color: #f0f9eb !important; }
 
 .detail-actions {
   margin-top: 24px;

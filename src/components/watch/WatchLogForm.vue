@@ -23,24 +23,24 @@
       <el-form-item label="日期" prop="watchDate">
         <el-date-picker v-model="form.watchDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" style="width:100%" />
       </el-form-item>
-      <el-row :gutter="12">
-        <el-col :span="8">
-          <el-form-item label="起始集" prop="epStart">
-            <el-input-number v-model="form.epStart" :min="1" controls-position="right" style="width:100%" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="结束集" prop="epEnd">
-            <el-input-number v-model="form.epEnd" :min="1" controls-position="right" style="width:100%" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="8">
-          <el-form-item label="集数" prop="epCount">
-            <el-input-number v-model="form.epCount" :min="1" controls-position="right" style="width:100%" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <p class="ep-hint">提示：起止集修改后集数自动计算；如结束集为OVA、OAD等特殊集数无法用数字表示，请在下方备注中说明</p>
+      <el-form-item v-if="allEpisodes.length" label="剧集点选">
+        <div class="ep-picker">
+          <el-button
+            v-for="ep in allEpisodes"
+            :key="ep.epNo"
+            :type="epButtonType(ep.epNo)"
+            size="small"
+            class="ep-chip"
+            @click="toggleEp(ep.epNo)"
+          >{{ ep.epNo }}</el-button>
+        </div>
+        <p class="ep-hint">
+          点击勾选本次观看的剧集（可多选、含番外）；<span class="tip-watched">绿色</span>为之前已看过，<span class="tip-selected">蓝色</span>为本次勾选
+        </p>
+      </el-form-item>
+      <el-form-item v-else-if="form.animeId && episodesLoaded" label="剧集点选">
+        <p class="ep-hint">该动漫暂无剧集数据，无法记录追番</p>
+      </el-form-item>
       <el-form-item label="备注">
         <el-input v-model="form.notes" type="textarea" :rows="2" placeholder="选填" />
       </el-form-item>
@@ -53,10 +53,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { addWatchLog, updateWatchLog } from '@/api/watch'
-import { searchAnime } from '@/api/anime'
+import { addWatchLog, updateWatchLog, getWatchProgress } from '@/api/watch'
+import { searchAnime, getAnimeById } from '@/api/anime'
 
 const props = defineProps({
   animeId: { type: Number, default: null },
@@ -96,7 +96,6 @@ async function handleSearchAnime(query) {
         id: item.id,
         nameCn: item.nameCn,
       }))
-      // 保留当前预选的动漫（如果不在搜索结果中）
       if (props.animeId && props.animeName) {
         const exists = animeOptions.value.some(o => o.id === props.animeId)
         if (!exists) {
@@ -115,36 +114,136 @@ const initWatchDate = props.initialValues.watchDate || ''
 const form = reactive({
   animeId: props.animeId || props.initialValues.animeId || null,
   watchDate: initWatchDate,
-  epStart: props.initialValues.epStart || 1,
-  epEnd: props.initialValues.epEnd || 1,
-  epCount: props.initialValues.epCount || 1,
+  epStart: props.initialValues.epStart ?? null,
+  epEnd: props.initialValues.epEnd ?? null,
+  epCount: props.initialValues.epCount ?? 1,
   notes: props.initialValues.notes || '',
 })
 
-// 自动计算集数：epCount = epEnd - epStart + 1
+// ============ 剧集多选（联动剧集信息） ============
+const episodes = ref([])
+const episodesLoaded = ref(false)
+const selectedEps = ref([]) // 本次勾选的集号（按 sort 顺序）
+const watchedEpNos = ref([]) // 历史已看的集号（含番外）
+
+// 全部剧集（含数字集 + 番外），按 sort 升序
+const allEpisodes = computed(() => {
+  return [...episodes.value].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
+})
+
+function sortOf(epNo) {
+  const ep = episodes.value.find(e => String(e.epNo) === String(epNo))
+  return ep?.sort ?? 0
+}
+
+function isSelected(epNo) {
+  return selectedEps.value.includes(String(epNo))
+}
+
+function isWatched(epNo) {
+  return watchedEpNos.value.includes(String(epNo))
+}
+
+function epButtonType(epNo) {
+  if (isSelected(epNo)) return 'primary'
+  if (isWatched(epNo)) return 'success'
+  return 'default'
+}
+
+function toggleEp(epNo) {
+  const no = String(epNo)
+  const idx = selectedEps.value.indexOf(no)
+  if (idx >= 0) {
+    selectedEps.value.splice(idx, 1)
+  } else {
+    selectedEps.value.push(no)
+    selectedEps.value.sort((a, b) => sortOf(a) - sortOf(b))
+  }
+  syncFormFromSelection()
+}
+
+// 由勾选结果回填 form 的起止集/集数
+function syncFormFromSelection() {
+  const numeric = selectedEps.value
+    .filter(n => /^\d+$/.test(n))
+    .map(n => parseInt(n, 10))
+  if (numeric.length) {
+    form.epStart = Math.min(...numeric)
+    form.epEnd = Math.max(...numeric)
+  } else {
+    form.epStart = null
+    form.epEnd = null
+  }
+  form.epCount = selectedEps.value.length || 1
+}
+
+// 编辑回填：从 epNos 或旧区间还原勾选
+function initSelection() {
+  const epNos = props.initialValues.epNos
+  if (epNos) {
+    selectedEps.value = epNos.split(',').map(s => s.trim()).filter(Boolean)
+  } else if (props.initialValues.epStart && props.initialValues.epEnd) {
+    const arr = []
+    for (let i = props.initialValues.epStart; i <= props.initialValues.epEnd; i++) arr.push(String(i))
+    selectedEps.value = arr
+  }
+  syncFormFromSelection()
+}
+
+// 选中动漫后加载剧集列表 + 历史已看集号
 watch(
-  () => [form.epStart, form.epEnd],
-  ([start, end]) => {
-    if (start && end && end >= start) {
-      form.epCount = end - start + 1
+  () => form.animeId,
+  async (id) => {
+    episodes.value = []
+    episodesLoaded.value = false
+    selectedEps.value = []
+    watchedEpNos.value = []
+    if (!id) return
+    try {
+      const res = await getAnimeById(id)
+      episodes.value = res.data?.episodes || []
+      initSelection()
+    } catch {
+      episodes.value = []
+    } finally {
+      episodesLoaded.value = true
+    }
+    // 历史已看集号（失败不影响剧集点选）
+    try {
+      const prog = await getWatchProgress(id)
+      watchedEpNos.value = prog.data?.watchedEpNos || []
+    } catch {
+      watchedEpNos.value = []
     }
   },
+  { immediate: true },
 )
 
 const rules = {
   animeId: [{ required: true, message: '请选择动漫', trigger: 'change' }],
   watchDate: [{ required: true, message: '请选择日期', trigger: 'change' }],
-  epStart: [{ required: true, message: '请输入', trigger: 'blur' }],
-  epEnd: [{ required: true, message: '请输入', trigger: 'blur' }],
-  epCount: [{ required: true, message: '请输入', trigger: 'blur' }],
+}
+
+function validateSelection() {
+  if (selectedEps.value.length) return true
+  if (!episodes.value.length) {
+    ElMessage.warning('该动漫暂无剧集数据，无法记录追番')
+  } else {
+    ElMessage.warning('请勾选本次观看的剧集')
+  }
+  return false
 }
 
 async function handleSubmit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
+  if (!validateSelection()) return
   submitting.value = true
   try {
-    const data = { ...form }
+    const data = {
+      ...form,
+      epNos: selectedEps.value.length ? selectedEps.value.join(',') : null,
+    }
     if (props.isEdit) {
       await updateWatchLog(props.initialValues.id, data)
     } else {
@@ -165,4 +264,15 @@ async function handleSubmit() {
   color: #909399;
   line-height: 1.5;
 }
+.ep-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  .ep-chip {
+    margin: 0;
+    min-width: 32px;
+  }
+}
+.tip-watched { color: #67c23a; font-weight: 600; }
+.tip-selected { color: #409eff; font-weight: 600; }
 </style>

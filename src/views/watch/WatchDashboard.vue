@@ -25,9 +25,10 @@
     <el-table v-if="list.length > 0" :data="list" stripe v-loading="loading">
       <el-table-column prop="watchDate" label="日期" width="120" />
       <el-table-column prop="animeNameCn" label="动漫" min-width="150" />
-      <el-table-column label="集数范围" width="160">
+      <el-table-column label="观看剧集" min-width="180">
         <template #default="{ row }">
-          E{{ row.epStart }} - E{{ row.epEnd }} ({{ row.epCount }}集)
+          <template v-if="row.epNos">{{ row.epNos }}</template>
+          <template v-else>E{{ row.epStart }} - E{{ row.epEnd }} ({{ row.epCount }}集)</template>
         </template>
       </el-table-column>
       <el-table-column prop="notes" label="备注" min-width="150">

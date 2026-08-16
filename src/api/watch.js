@@ -41,3 +41,11 @@ export function getWatchStats(startDate, endDate) {
 export function getRecentLogs(limit = 5) {
   return request.get('/watch/logs/recent', { params: { limit } })
 }
+
+/**
+ * 获取某动漫的追番进度（已看到的集数，无记录返回 0）
+ * @param {number} animeId
+ */
+export function getWatchProgress(animeId) {
+  return request.get(`/watch/progress/${animeId}`)
+}

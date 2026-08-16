@@ -77,12 +77,23 @@ export function extractWebsiteFromInfobox(infobox) {
  * @param {Object} bgm - Bangumi episode 元素（ep/sort/name/name_cn/duration/airdate）
  * @returns {Object} { epNo, name, airDate, duration, sort }
  */
-export function convertBangumiEpisode(bgm) {
+export function convertBangumiEpisode(bgm, spIndex) {
+  const ep = bgm.ep
+  const sort = bgm.sort
+  const isMain = (bgm.type ?? 0) === 0
+  let epNo
+  if (isMain) {
+    // 本篇：用 ep（正整数集号），缺失时回退 sort
+    epNo = (ep !== null && ep !== undefined && String(ep).trim() !== '') ? String(ep) : String(sort ?? '')
+  } else {
+    // 特别篇/番外：用「SP:序号」形式，避免与正片数字集号混淆
+    epNo = `SP:${spIndex}`
+  }
   return {
-    epNo: String(bgm.ep ?? bgm.sort ?? ''),
+    epNo,
     name: bgm.name_cn || bgm.name || '',
     airDate: bgm.airdate || '',
     duration: parseDurationToSeconds(bgm.duration),
-    sort: Number(bgm.sort ?? 0),
+    sort: Number(sort ?? 0),
   }
 }

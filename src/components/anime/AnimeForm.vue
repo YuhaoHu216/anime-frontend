@@ -168,10 +168,10 @@
           <el-table-column label="时长" width="140">
             <template #default="{ row }">
               <el-input
-                :model-value="formatSecondsToDuration(row.duration)"
-                @change="v => row.duration = parseDurationInput(v)"
+                v-model="row.durationText"
                 size="small"
                 placeholder="如 24:30"
+                @blur="row.duration = parseDurationInput(row.durationText)"
               />
             </template>
           </el-table-column>
@@ -297,6 +297,18 @@ const form = reactive({
   episodes: [],
 })
 
+// 统一构造剧集行（含时长输入文本）
+function toEpisodeRow(data) {
+  return {
+    epNo: data.epNo ?? '',
+    name: data.name || '',
+    airDate: data.airDate || '',
+    duration: data.duration ?? null,
+    durationText: formatSecondsToDuration(data.duration),
+    sort: data.sort ?? 0,
+  }
+}
+
 const validateCover = (_rule, _value, callback) => {
   if (coverUrl.value || coverFile.value) {
     callback()
@@ -332,13 +344,7 @@ watch(() => props.initialValues, (val) => {
     coverUrl.value = val.coverUrl || ''
     coverPreview.value = getFileUrl(val.coverUrl) || ''
     form.cover = val.coverUrl ? 'exists' : ''
-    form.episodes = (val.episodes || []).map(e => ({
-      epNo: e.epNo,
-      name: e.name || '',
-      airDate: e.airDate || '',
-      duration: e.duration,
-      sort: e.sort ?? 0,
-    }))
+    form.episodes = (val.episodes || []).map(e => toEpisodeRow(e))
   }
 }, { immediate: true })
 
@@ -399,13 +405,10 @@ async function handleParseBangumi() {
 }
 
 function addEpisode() {
-  form.episodes.push({
+  form.episodes.push(toEpisodeRow({
     epNo: String(form.episodes.length + 1),
-    name: '',
-    airDate: '',
-    duration: null,
     sort: form.episodes.length,
-  })
+  }))
 }
 
 async function syncEpisodes() {
@@ -417,9 +420,21 @@ async function syncEpisodes() {
   syncingEpisodes.value = true
   try {
     const list = await fetchSubjectEpisodes(subjectId)
-    form.episodes = list.map(convertBangumiEpisode)
-    if (form.episodes.length) form.episode = form.episodes.length
-    ElMessage.success(`已同步 ${form.episodes.length} 集`)
+    let spIndex = 0
+    const eps = list.map(bgm => {
+      const isMain = (bgm.type ?? 0) === 0
+      if (!isMain) spIndex++
+      return toEpisodeRow(convertBangumiEpisode(bgm, isMain ? undefined : spIndex))
+    })
+    // 重新分配 sort：正片在前（1..N），番外在后（N+1..），避免番外按 Bangumi 时间线插在正片之间
+    const mainEps = eps.filter(e => /^\d+$/.test(String(e.epNo || '').trim()))
+    const spEps = eps.filter(e => !/^\d+$/.test(String(e.epNo || '').trim()))
+    mainEps.forEach((e, i) => { e.sort = i + 1 })
+    spEps.forEach((e, i) => { e.sort = mainEps.length + i + 1 })
+    form.episodes = [...mainEps, ...spEps]
+    // 总集数只统计数字正片（番外不计入）
+    if (mainEps.length) form.episode = mainEps.length
+    ElMessage.success(`已同步 ${form.episodes.length} 集（含番外）`)
   } catch (err) {
     console.error('剧集同步失败:', err)
     ElMessage.error(err.message || '剧集同步失败，请检查网络')
