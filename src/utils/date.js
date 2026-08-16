@@ -83,7 +83,7 @@ export function getHeatLevel(count) {
 }
 
 /** 热力图等级对应的 CSS 颜色 */
-export const HEAT_COLORS = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39']
+export const HEAT_COLORS = ['#ffedd9', '#ffd3ae', '#ffb37d', '#ff9a5c', '#e6703f']
 
 /**
  * 构建热力图数据（始终生成全年完整网格，无数据则全为 0 级灰色）

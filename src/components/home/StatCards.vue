@@ -32,29 +32,29 @@ const cards = computed(() => [
     label: '累计追番动漫',
     value: `${props.stats.totalAnime ?? 0} 部`,
     icon: VideoCamera,
-    bgColor: '#ecf5ff',
-    iconColor: '#409eff',
+    bgColor: '#ffe8da',
+    iconColor: '#ff9a5c',
   },
   {
     label: '累计观看集数',
     value: `${props.stats.totalEpisodes ?? 0} 集`,
     icon: VideoPlay,
-    bgColor: '#f0f9eb',
-    iconColor: '#67c23a',
+    bgColor: '#e3f5ec',
+    iconColor: '#5cbf95',
   },
   {
     label: '本月观看集数',
     value: `${props.stats.monthEpisodes ?? 0} 集`,
     icon: Calendar,
-    bgColor: '#fdf6ec',
+    bgColor: '#fff3d6',
     iconColor: '#e6a23c',
   },
   {
     label: '连续追番天数',
     value: `${props.stats.streakDays ?? 0} 天`,
     icon: TrendCharts,
-    bgColor: '#fef0f0',
-    iconColor: '#f56c6c',
+    bgColor: '#ffe4e0',
+    iconColor: '#ff8a80',
   },
 ])
 </script>
@@ -101,13 +101,13 @@ const cards = computed(() => [
 .stat-value {
   font-size: 24px;
   font-weight: 700;
-  color: #303133;
+  color: #5c4b55;
   line-height: 1.2;
 }
 
 .stat-label {
   font-size: 13px;
-  color: #909399;
+  color: #b79b8f;
 }
 
 @media (max-width: 768px) {

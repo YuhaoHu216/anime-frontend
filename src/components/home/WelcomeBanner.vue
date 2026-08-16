@@ -43,53 +43,34 @@ const greetingText = computed(() => getGreetingText())
 
 <style lang="scss" scoped>
 .welcome-banner {
-  background: linear-gradient(135deg, #e8f4fd 0%, #f0f7ff 100%);
-  border-radius: 12px;
+  background: linear-gradient(135deg, #ffe3c9 0%, #ffd8c0 100%);
+  border-radius: 14px;
   padding: 28px 32px;
-  border: 1px solid #dce8f5;
+  border: 1px solid #f5d5c0;
 }
 
-.banner-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.banner-content { display: flex; flex-direction: column; gap: 8px; }
+.greeting-row { display: flex; align-items: center; gap: 12px; }
 
-.greeting-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.greeting-icon {
-  color: #409eff;
-  flex-shrink: 0;
-}
+.greeting-icon { color: #ff8a5c; flex-shrink: 0; }
 
 .greeting-text {
   font-size: 22px;
   font-weight: 600;
-  color: #303133;
+  color: #5c4b55;
   margin: 0;
 }
 
 .subtitle {
   font-size: 15px;
-  color: #606266;
+  color: #8a7266;
   margin: 0;
   padding-left: 40px;
 }
 
 @media (max-width: 768px) {
-  .welcome-banner {
-    padding: 20px 16px;
-  }
-  .greeting-text {
-    font-size: 18px;
-  }
-  .subtitle {
-    font-size: 14px;
-    padding-left: 0;
-  }
+  .welcome-banner { padding: 20px 16px; }
+  .greeting-text { font-size: 18px; }
+  .subtitle { font-size: 14px; padding-left: 0; }
 }
 </style>

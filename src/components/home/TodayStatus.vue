@@ -9,7 +9,7 @@
       <!-- 今日状态卡片 -->
       <el-card shadow="hover" class="today-card" :class="{ 'has-watched': todayStats.watched }">
         <div class="today-card-inner">
-          <el-icon :size="32" :color="todayStats.watched ? '#67c23a' : '#909399'">
+          <el-icon :size="32" :color="todayStats.watched ? '#5cbf95' : '#9a8477'">
             <CircleCheckFilled v-if="todayStats.watched" />
             <InfoFilled v-else />
           </el-icon>
@@ -66,11 +66,11 @@ const encourageText = computed(() => {
 
 .today-card {
   margin-bottom: 20px;
-  border-left: 4px solid #909399;
+  border-left: 4px solid #f5e6dc;
   transition: border-color 0.3s;
 
   &.has-watched {
-    border-left-color: #67c23a;
+    border-left-color: #5cbf95;
   }
 
   :deep(.el-card__body) {
@@ -93,20 +93,20 @@ const encourageText = computed(() => {
 .today-title {
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: #5c4b55;
   margin: 0;
 }
 
 .today-encourage {
   font-size: 14px;
-  color: #909399;
+  color: #9a8477;
   margin: 0;
 }
 
 .section-title {
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: #5c4b55;
   margin: 0 0 12px;
 }
 
@@ -114,7 +114,7 @@ const encourageText = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border: 1px solid #ebeef5;
+  border: 1px solid #f5e6dc;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -124,7 +124,7 @@ const encourageText = computed(() => {
   align-items: center;
   gap: 16px;
   padding: 12px 16px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid #f5e6dc;
   font-size: 14px;
 
   &:last-child {
@@ -132,18 +132,18 @@ const encourageText = computed(() => {
   }
 
   &:hover {
-    background-color: #f5f7fa;
+    background-color: #fff0e5;
   }
 }
 
 .recent-date {
-  color: #909399;
+  color: #9a8477;
   flex-shrink: 0;
   width: 90px;
 }
 
 .recent-anime {
-  color: #303133;
+  color: #5c4b55;
   font-weight: 500;
   flex: 1;
   overflow: hidden;
@@ -152,7 +152,7 @@ const encourageText = computed(() => {
 }
 
 .recent-eps {
-  color: #606266;
+  color: #9a8477;
   flex-shrink: 0;
 }
 

@@ -157,7 +157,7 @@ const gridWidth = computed(() => {
 .heatmap-title {
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: #5c4b55;
 }
 
 .year-selector {
@@ -169,7 +169,7 @@ const gridWidth = computed(() => {
 .year-label {
   font-size: 15px;
   font-weight: 600;
-  color: #303133;
+  color: #5c4b55;
   min-width: 48px;
   text-align: center;
   user-select: none;
@@ -203,7 +203,7 @@ const gridWidth = computed(() => {
   position: absolute;
   top: 0;
   font-size: 11px;
-  color: #606266;
+  color: #9a8477;
   white-space: nowrap;
 }
 
@@ -225,7 +225,7 @@ const gridWidth = computed(() => {
   height: 13px;
   line-height: 13px;
   font-size: 11px;
-  color: #606266;
+  color: #9a8477;
   &.muted {
     color: transparent;
   }
@@ -275,7 +275,7 @@ const gridWidth = computed(() => {
 
 .legend-text {
   font-size: 11px;
-  color: #606266;
+  color: #9a8477;
   margin: 0 2px;
 }
 
