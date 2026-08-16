@@ -19,3 +19,11 @@ export function updateProfile(data) {
 export function changePassword(oldPassword, newPassword) {
   return request.put('/user/password', null, { params: { oldPassword, newPassword } })
 }
+
+export function getPrivacy() {
+  return request.get('/user/privacy')
+}
+
+export function updatePrivacy(data) {
+  return request.put('/user/privacy', data)
+}

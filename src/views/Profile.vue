@@ -44,15 +44,42 @@
         </el-form-item>
       </el-form>
     </el-card>
+
+    <el-card class="profile-card">
+      <template #header><span>隐私设置</span></template>
+      <el-form label-width="120px">
+        <el-form-item label="个人信息公开">
+          <el-switch v-model="privacy.profilePublic" />
+        </el-form-item>
+        <el-form-item label="收藏夹公开">
+          <el-switch v-model="privacy.collectionPublic" />
+        </el-form-item>
+        <el-form-item label="追番记录公开">
+          <el-switch v-model="privacy.watchPublic" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :loading="privacySaving" @click="handleSavePrivacy">保存隐私设置</el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+
+    <el-card class="profile-card">
+      <template #header><span>分享我的主页</span></template>
+      <p class="share-tip">开启上方隐私开关后，他人可通过以下链接访问你的公开信息</p>
+      <div class="share-link-row">
+        <el-input :model-value="shareLink" readonly />
+        <el-button type="primary" @click="handleCopyLink">复制链接</el-button>
+      </div>
+    </el-card>
   </div>
   </LoginGuard>
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
-import { updateProfile, changePassword } from '@/api/user'
+import { updateProfile, changePassword, getPrivacy, updatePrivacy } from '@/api/user'
 import LoginGuard from '@/components/common/LoginGuard.vue'
 
 const userStore = useUserStore()
@@ -107,6 +134,44 @@ const pwdRules = {
   ],
 }
 
+// 隐私设置
+const privacy = reactive({
+  profilePublic: false,
+  collectionPublic: false,
+  watchPublic: false,
+})
+const privacySaving = ref(false)
+
+const shareLink = computed(() => `${window.location.origin}/share/${userStore.userInfo?.account || ''}`)
+
+async function loadPrivacy() {
+  try {
+    const res = await getPrivacy()
+    privacy.profilePublic = res.data.profilePublic ?? false
+    privacy.collectionPublic = res.data.collectionPublic ?? false
+    privacy.watchPublic = res.data.watchPublic ?? false
+  } catch { /* handled */ }
+}
+
+async function handleSavePrivacy() {
+  privacySaving.value = true
+  try {
+    await updatePrivacy({ ...privacy })
+    ElMessage.success('隐私设置已保存')
+  } catch { /* handled */ } finally {
+    privacySaving.value = false
+  }
+}
+
+async function handleCopyLink() {
+  try {
+    await navigator.clipboard.writeText(shareLink.value)
+    ElMessage.success('链接已复制')
+  } catch {
+    ElMessage.error('复制失败，请手动复制')
+  }
+}
+
 async function handleSave() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -136,11 +201,24 @@ async function handleChangePwd() {
     changing.value = false
   }
 }
+
+onMounted(loadPrivacy)
 </script>
 
 <style lang="scss" scoped>
 .profile-card {
   max-width: 600px;
   margin-bottom: 20px;
+}
+
+.share-tip {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #9a8477;
+}
+
+.share-link-row {
+  display: flex;
+  gap: 8px;
 }
 </style>

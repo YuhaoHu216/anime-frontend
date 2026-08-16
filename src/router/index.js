@@ -33,6 +33,10 @@ const routes = [
     ],
   },
 
+  // 分享页（公开，无需登录）
+  { path: '/share/:account', name: 'ShareProfile', component: () => import('@/views/ShareProfile.vue'), meta: { title: '分享主页' } },
+  { path: '/share/collections/:id', name: 'ShareCollection', component: () => import('@/views/ShareCollection.vue'), meta: { title: '公开收藏夹' } },
+
   // 独立页面
   { path: '/login', name: 'Login', component: () => import('@/views/Login.vue'), meta: { title: '登录' } },
   { path: '/register', name: 'Register', component: () => import('@/views/Register.vue'), meta: { title: '注册' } },
