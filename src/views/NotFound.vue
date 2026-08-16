@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: center;
   min-height: 60vh;
-  h1 { font-size: 72px; color: #dcdfe6; }
-  p { font-size: 16px; color: #909399; margin: 16px 0 24px; }
+  h1 { font-size: 72px; color: #ffd3ae; }
+  p { font-size: 16px; color: #9a8477; margin: 16px 0 24px; }
 }
 </style>

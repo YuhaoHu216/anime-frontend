@@ -531,7 +531,7 @@ async function handleSubmit() {
   .cover-preview {
     width: 180px;
     height: 240px;
-    border: 2px dashed #dcdfe6;
+    border: 2px dashed #ffd3ae;
     border-radius: 8px;
     display: flex;
     flex-direction: column;
@@ -540,13 +540,13 @@ async function handleSubmit() {
     cursor: pointer;
     background-size: cover;
     background-position: center;
-    color: #909399;
+    color: #9a8477;
     font-size: 13px;
     gap: 4px;
     transition: border-color 0.2s;
     overflow: hidden;
 
-    &:hover { border-color: #409eff; }
+    &:hover { border-color: #ff8a5c; }
 
     img {
       width: 100%;
@@ -559,10 +559,10 @@ async function handleSubmit() {
 .upload-tip {
   margin-top: 8px;
   font-size: 13px;
-  color: #909399;
+  color: #9a8477;
 }
 
-.upload-success { color: #67c23a; }
+.upload-success { color: #5cbf95; }
 
 .score-picker-panel {
   padding: 4px 0;
@@ -570,7 +570,7 @@ async function handleSubmit() {
 
 .score-picker-step {
   font-size: 12px;
-  color: #909399;
+  color: #9a8477;
   padding: 4px 12px;
 }
 
@@ -590,17 +590,17 @@ async function handleSubmit() {
   border-radius: 4px;
   font-size: 15px;
   font-weight: 500;
-  color: #606266;
+  color: #9a8477;
   cursor: pointer;
   transition: all 0.2s;
 
   &:hover {
-    background: #ecf5ff;
-    color: #409eff;
+    background: #fff0e5;
+    color: #ff8a5c;
   }
 
   &.active {
-    background: #409eff;
+    background: #ff8a5c;
     color: #fff;
   }
 }

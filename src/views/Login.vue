@@ -80,7 +80,7 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ffe3c9 0%, #ffd3ae 100%);
   padding: 20px;
 }
 
@@ -97,13 +97,13 @@ async function handleLogin() {
   text-align: center;
   font-size: 28px;
   font-weight: 700;
-  color: #303133;
+  color: #5c4b55;
   margin-bottom: 8px;
 }
 
 .login-subtitle {
   text-align: center;
-  color: #909399;
+  color: #9a8477;
   margin-bottom: 32px;
   font-size: 14px;
 }
@@ -119,10 +119,10 @@ async function handleLogin() {
 .login-link {
   text-align: center;
   font-size: 14px;
-  color: #909399;
+  color: #9a8477;
 
   a {
-    color: #409eff;
+    color: #ff8a5c;
     &:hover {
       text-decoration: underline;
     }

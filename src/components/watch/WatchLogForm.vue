@@ -261,7 +261,7 @@ async function handleSubmit() {
 .ep-hint {
   margin: 0 0 8px;
   font-size: 12px;
-  color: #909399;
+  color: #9a8477;
   line-height: 1.5;
 }
 .ep-picker {
@@ -273,6 +273,6 @@ async function handleSubmit() {
     min-width: 32px;
   }
 }
-.tip-watched { color: #67c23a; font-weight: 600; }
-.tip-selected { color: #409eff; font-weight: 600; }
+.tip-watched { color: #5cbf95; font-weight: 600; }
+.tip-selected { color: #ff8a5c; font-weight: 600; }
 </style>

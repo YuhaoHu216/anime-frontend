@@ -71,13 +71,13 @@ onMounted(() => {
   padding: 4px;
   border-radius: 4px;
   transition: background .2s;
-  &:hover { background: #ecf5ff; }
+  &:hover { background: #fff0e5; }
 }
 
 .has-record {
-  background: #ecf5ff;
+  background: #fff0e5;
   font-weight: 700;
-  color: #409eff;
+  color: #ff8a5c;
   border-radius: 50%;
   width: 28px;
   height: 28px;
@@ -89,14 +89,14 @@ onMounted(() => {
 
 .log-item {
   padding: 12px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid #f5e6dc;
   display: flex;
   gap: 12px;
   align-items: center;
 }
 
 .log-note {
-  color: #909399;
+  color: #9a8477;
   font-size: 13px;
 }
 </style>

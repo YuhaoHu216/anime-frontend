@@ -246,8 +246,8 @@ onMounted(() => {
 
 .detail-info { flex: 1; }
 
-.detail-title { font-size: 28px; font-weight: 700; color: #303133; }
-.detail-subtitle { font-size: 16px; color: #909399; margin-top: 4px; }
+.detail-title { font-size: 28px; font-weight: 700; color: #5c4b55; }
+.detail-subtitle { font-size: 16px; color: #9a8477; margin-top: 4px; }
 
 .detail-desc { margin: 20px 0; }
 
@@ -255,27 +255,27 @@ onMounted(() => {
 
 .detail-tags, .detail-link, .detail-desc-text, .detail-review {
   margin-top: 16px;
-  .label { font-weight: 600; color: #606266; margin-right: 8px; }
-  p { margin-top: 4px; color: #606266; line-height: 1.6; }
+  .label { font-weight: 600; color: #9a8477; margin-right: 8px; }
+  p { margin-top: 4px; color: #9a8477; line-height: 1.6; }
 }
 
 .detail-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-.detail-link a { color: #409eff; }
+.detail-link a { color: #ff8a5c; }
 
 .episode-section { margin-top: 24px; }
-.episode-title { font-size: 16px; font-weight: 600; color: #303133; margin-bottom: 12px; }
+.episode-title { font-size: 16px; font-weight: 600; color: #5c4b55; margin-bottom: 12px; }
 
 .watch-progress {
   margin-top: 16px;
   padding: 10px 14px;
   background: #f4f4f5;
   border-radius: 6px;
-  color: #606266;
-  .label { font-weight: 600; color: #606266; margin-right: 8px; }
+  color: #9a8477;
+  .label { font-weight: 600; color: #9a8477; margin-right: 8px; }
 }
 .ep-unwatched { color: #c0c4cc; font-size: 12px; }
-:deep(.watched-row) { background-color: #f0f9eb !important; }
+:deep(.watched-row) { background-color: #e3f5ec !important; }
 
 .detail-actions {
   margin-top: 24px;
