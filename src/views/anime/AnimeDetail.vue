@@ -46,6 +46,22 @@
             <p>{{ anime.reviewComment }}</p>
           </div>
 
+          <div v-if="anime.episodes?.length" class="episode-section">
+            <h3 class="episode-title">剧集列表</h3>
+            <el-table :data="anime.episodes" border size="small">
+              <el-table-column prop="epNo" label="集数" width="90" />
+              <el-table-column prop="name" label="集名" min-width="200">
+                <template #default="{ row }">{{ row.name || '-' }}</template>
+              </el-table-column>
+              <el-table-column prop="airDate" label="放送日期" width="130">
+                <template #default="{ row }">{{ row.airDate || '-' }}</template>
+              </el-table-column>
+              <el-table-column label="时长" width="110">
+                <template #default="{ row }">{{ formatSecondsToDuration(row.duration) || '-' }}</template>
+              </el-table-column>
+            </el-table>
+          </div>
+
           <div class="detail-actions">
             <el-button v-if="userStore.isLoggedIn" type="primary" @click="showAddCollection = true">
               <el-icon><Star /></el-icon>加入收藏
@@ -97,6 +113,7 @@ import { useUserStore } from '@/stores/user'
 import { getAnimeById, deleteAnime } from '@/api/anime'
 import { getCollections, addToCollection } from '@/api/collection'
 import { getFileUrl } from '@/api/file'
+import { formatSecondsToDuration } from '@/utils/duration'
 import { REVIEW_STATUS_MAP } from '@/utils/constants'
 import WatchLogForm from '@/components/watch/WatchLogForm.vue'
 
@@ -207,6 +224,9 @@ onMounted(() => {
 .detail-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .detail-link a { color: #409eff; }
+
+.episode-section { margin-top: 24px; }
+.episode-title { font-size: 16px; font-weight: 600; color: #303133; margin-bottom: 12px; }
 
 .detail-actions {
   margin-top: 24px;

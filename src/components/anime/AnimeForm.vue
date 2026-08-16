@@ -129,6 +129,61 @@
       </el-select>
     </el-form-item>
 
+    <el-form-item label="剧集信息">
+      <div class="episode-editor">
+        <div class="episode-toolbar">
+          <el-button size="small" type="primary" @click="addEpisode">添加一集</el-button>
+          <el-button
+            size="small"
+            type="success"
+            :loading="syncingEpisodes"
+            :disabled="!form.bangumiUrl || syncingEpisodes"
+            @click="syncEpisodes"
+          >
+            从 Bangumi 同步剧集
+          </el-button>
+        </div>
+        <el-table :data="form.episodes" border size="small" empty-text="暂无剧集，可手动添加或从 Bangumi 同步">
+          <el-table-column label="集号" width="110">
+            <template #default="{ row }">
+              <el-input v-model="row.epNo" size="small" />
+            </template>
+          </el-table-column>
+          <el-table-column label="集名" min-width="180">
+            <template #default="{ row }">
+              <el-input v-model="row.name" size="small" />
+            </template>
+          </el-table-column>
+          <el-table-column label="放送日期" width="170">
+            <template #default="{ row }">
+              <el-date-picker
+                v-model="row.airDate"
+                type="date"
+                value-format="YYYY-MM-DD"
+                size="small"
+                style="width:100%"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="时长" width="140">
+            <template #default="{ row }">
+              <el-input
+                :model-value="formatSecondsToDuration(row.duration)"
+                @change="v => row.duration = parseDurationInput(v)"
+                size="small"
+                placeholder="如 24:30"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="70">
+            <template #default="{ $index }">
+              <el-button type="danger" size="small" text @click="form.episodes.splice($index, 1)">删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </el-form-item>
+
     <el-form-item label="封面" prop="cover">
       <div class="cover-upload">
         <el-upload
@@ -165,8 +220,9 @@ import { useAppStore } from '@/stores/app'
 import { prepareAnime } from '@/api/anime'
 import { uploadFile } from '@/api/file'
 import { getFileUrl } from '@/api/file'
-import { extractSubjectId, extractWebsiteFromInfobox } from '@/utils/bangumi'
-import { fetchSubjectById, fetchImageAsBlob } from '@/api/bangumi'
+import { extractSubjectId, extractWebsiteFromInfobox, convertBangumiEpisode } from '@/utils/bangumi'
+import { fetchSubjectById, fetchImageAsBlob, fetchSubjectEpisodes } from '@/api/bangumi'
+import { formatSecondsToDuration, parseDurationInput } from '@/utils/duration'
 
 const props = defineProps({
   initialValues: { type: Object, default: () => ({}) },
@@ -185,6 +241,7 @@ const coverFile = ref(null)
 const coverPreview = ref('')
 const coverUrl = ref('')
 const parsing = ref(false) // Bangumi 解析 loading 状态
+const syncingEpisodes = ref(false) // 剧集同步 loading 状态
 
 // 评分快速选择器
 const pickerVisible = ref(false)
@@ -237,6 +294,7 @@ const form = reactive({
   description: '',
   tagIds: [],
   cover: '',
+  episodes: [],
 })
 
 const validateCover = (_rule, _value, callback) => {
@@ -274,6 +332,13 @@ watch(() => props.initialValues, (val) => {
     coverUrl.value = val.coverUrl || ''
     coverPreview.value = getFileUrl(val.coverUrl) || ''
     form.cover = val.coverUrl ? 'exists' : ''
+    form.episodes = (val.episodes || []).map(e => ({
+      epNo: e.epNo,
+      name: e.name || '',
+      airDate: e.airDate || '',
+      duration: e.duration,
+      sort: e.sort ?? 0,
+    }))
   }
 }, { immediate: true })
 
@@ -333,6 +398,36 @@ async function handleParseBangumi() {
   }
 }
 
+function addEpisode() {
+  form.episodes.push({
+    epNo: String(form.episodes.length + 1),
+    name: '',
+    airDate: '',
+    duration: null,
+    sort: form.episodes.length,
+  })
+}
+
+async function syncEpisodes() {
+  const subjectId = extractSubjectId(form.bangumiUrl)
+  if (!subjectId) {
+    ElMessage.warning('请先填写有效的 Bangumi 地址')
+    return
+  }
+  syncingEpisodes.value = true
+  try {
+    const list = await fetchSubjectEpisodes(subjectId)
+    form.episodes = list.map(convertBangumiEpisode)
+    if (form.episodes.length) form.episode = form.episodes.length
+    ElMessage.success(`已同步 ${form.episodes.length} 集`)
+  } catch (err) {
+    console.error('剧集同步失败:', err)
+    ElMessage.error(err.message || '剧集同步失败，请检查网络')
+  } finally {
+    syncingEpisodes.value = false
+  }
+}
+
 function handleFileChange(uploadFileObj) {
   const file = uploadFileObj.raw || uploadFileObj
   console.log('选择的文件:', file)
@@ -367,6 +462,15 @@ async function handleSubmit() {
       ...form,
       coverUrl: coverUrl.value || form.coverUrl || undefined,
       tagIds: form.tagIds.length > 0 ? form.tagIds : undefined,
+      episodes: form.episodes
+        .filter(e => e.epNo != null && String(e.epNo).trim() !== '')
+        .map(e => ({
+          epNo: e.epNo,
+          name: e.name || null,
+          airDate: e.airDate || null,
+          duration: e.duration ?? null,
+          sort: e.sort ?? 0,
+        })),
     }
 
     await props.onSubmit(submitData)
@@ -396,6 +500,16 @@ async function handleSubmit() {
   margin: 4px 0 0;
   font-size: 12px;
   color: #a8abb2;
+}
+
+.episode-editor {
+  width: 100%;
+}
+
+.episode-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .cover-upload {

@@ -33,3 +33,15 @@ export async function fetchImageAsBlob(imageUrl) {
     return null
   }
 }
+
+/**
+ * 根据 subject ID 获取该条目的剧集列表（仅本篇正片 type=0）
+ * @param {string} subjectId
+ * @returns {Promise<Array>} 剧集数组，元素含 ep/sort/name/name_cn/duration/airdate
+ */
+export async function fetchSubjectEpisodes(subjectId) {
+  const res = await fetch(`/bgm-api/v0/episodes?subject_id=${subjectId}&type=0&limit=100&offset=0`)
+  if (!res.ok) throw new Error(`Bangumi episodes 请求失败 (${res.status})`)
+  const json = await res.json()
+  return json.data || []
+}

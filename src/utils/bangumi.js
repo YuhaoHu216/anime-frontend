@@ -1,3 +1,5 @@
+import { parseDurationToSeconds } from './duration'
+
 /**
  * Bangumi（番组计划）URL 解析工具
  */
@@ -68,4 +70,19 @@ export function extractWebsiteFromInfobox(infobox) {
   }
 
   return null
+}
+
+/**
+ * 将 Bangumi 剧集元素转换为表单剧集结构
+ * @param {Object} bgm - Bangumi episode 元素（ep/sort/name/name_cn/duration/airdate）
+ * @returns {Object} { epNo, name, airDate, duration, sort }
+ */
+export function convertBangumiEpisode(bgm) {
+  return {
+    epNo: String(bgm.ep ?? bgm.sort ?? ''),
+    name: bgm.name_cn || bgm.name || '',
+    airDate: bgm.airdate || '',
+    duration: parseDurationToSeconds(bgm.duration),
+    sort: Number(bgm.sort ?? 0),
+  }
 }
