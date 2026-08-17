@@ -71,6 +71,16 @@ export function getAvailableYears() {
   return years
 }
 
+/** 从每日统计中推导有数据的年份列表（降序，供热力图年份下拉框使用） */
+export function getYearsWithData(dailyStats) {
+  if (!dailyStats || dailyStats.length === 0) return []
+  const years = new Set()
+  for (const item of dailyStats) {
+    if (item.count > 0) years.add(Number(item.date.slice(0, 4)))
+  }
+  return [...years].sort((a, b) => b - a)
+}
+
 /**
  * 获取星期几（0=周日, 1=周一, ..., 6=周六）
  * 与 JS Date.getDay() 一致

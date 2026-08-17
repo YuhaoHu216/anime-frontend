@@ -13,7 +13,7 @@
               @change="onRangeChange"
             >
               <el-option label="近一年" value="recent" />
-              <el-option v-for="y in availableYears" :key="y" :label="y" :value="y" />
+              <el-option v-for="y in yearOptions" :key="y" :label="y" :value="y" />
             </el-select>
             <template v-else>
               <el-button
@@ -113,13 +113,15 @@ const props = defineProps({
   year: { type: [Number, String], required: true },
   loading: { type: Boolean, default: false },
   showRecent: { type: Boolean, default: false },
+  availableYears: { type: Array, default: null },
 })
 
 const emit = defineEmits(['year-change'])
 
-const availableYears = getAvailableYears()
-const minYear = availableYears[availableYears.length - 1]
-const maxYear = availableYears[0]
+// 年份选项：优先使用父组件传入的有数据年份，未传时回退到默认年份列表
+const yearOptions = computed(() => props.availableYears ?? getAvailableYears())
+const minYear = computed(() => yearOptions.value[yearOptions.value.length - 1])
+const maxYear = computed(() => yearOptions.value[0])
 
 function prevYear() {
   if (props.year > minYear) emit('year-change', props.year - 1)

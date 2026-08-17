@@ -11,6 +11,7 @@
         :year="selectedYear"
         :loading="loading"
         :show-recent="true"
+        :available-years="availableYears"
         @year-change="handleYearChange"
       />
       <TodayStatus :today-stats="todayStats" :recent-logs="recentLogs" :loading="loading" />
@@ -36,6 +37,8 @@ import {
   getYearDateRange,
   buildHeatmapData,
   getTodayStats,
+  getTodayStr,
+  getYearsWithData,
 } from '@/utils/date'
 import WelcomeBanner from '@/components/home/WelcomeBanner.vue'
 import StatCards from '@/components/home/StatCards.vue'
@@ -46,7 +49,8 @@ const userStore = useUserStore()
 const loading = ref(false)
 const dailyStats = ref([])
 const recentLogs = ref([])
-const selectedYear = ref(new Date().getFullYear())
+const selectedYear = ref('recent')
+const availableYears = ref([])
 
 // 统计数据（直接来自 API）
 const stats = ref({
@@ -74,8 +78,9 @@ async function fetchData() {
   loading.value = true
   try {
     const { startDate, endDate } = getYearDateRange(selectedYear.value)
-    const [statsRes, recentRes] = await Promise.all([
+    const [statsRes, allRes, recentRes] = await Promise.all([
       getWatchStats(startDate, endDate),
+      getWatchStats('2020-01-01', getTodayStr()),
       getRecentLogs(5),
     ])
     // 更新统计数据
@@ -88,6 +93,8 @@ async function fetchData() {
     }
     dailyStats.value = data.dailyStats || []
     recentLogs.value = recentRes.data || []
+    // 推导有数据的年份（供热力图年份下拉框使用）
+    availableYears.value = getYearsWithData(allRes.data?.dailyStats)
   } catch {
     dailyStats.value = []
     recentLogs.value = []
