@@ -47,8 +47,14 @@ export function getOneYearAgoStr() {
   return formatDate(d)
 }
 
-/** 获取指定年份的起止日期（供 API 查询用） */
+/** 获取指定年份或「近一年」的起止日期（供 API 查询用） */
 export function getYearDateRange(year) {
+  if (year === 'recent') {
+    return {
+      startDate: getOneYearAgoStr(),
+      endDate: getTodayStr(),
+    }
+  }
   return {
     startDate: `${year}-01-01`,
     endDate: `${year}-12-31`,
@@ -102,16 +108,25 @@ export function buildHeatmapData(dailyStats, year) {
 
   const now = new Date()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const recentMode = year === 'recent'
 
-  // 起始：目标年份 1月1日，前推到所在周的周一
-  const start = new Date(year, 0, 1)
+  // 起始日期：按年模式为目标年份 1月1日，近一年模式为一年前的今天，均前推到所在周的周一
+  let start
+  let end
+  if (recentMode) {
+    start = new Date(today)
+    start.setFullYear(start.getFullYear() - 1)
+    end = new Date(today)
+  } else {
+    start = new Date(year, 0, 1)
+    end = new Date(year === today.getFullYear() ? today : new Date(year, 11, 31))
+  }
+
   const startDay = start.getDay()
   const mondayOffset = startDay === 0 ? -6 : 1 - startDay
   start.setDate(start.getDate() + mondayOffset)
 
-  // 结束：当前年份用 today，往年用 12月31日，后推到所在周的周日
-  const isCurrentYear = year === today.getFullYear()
-  const end = new Date(isCurrentYear ? today : new Date(year, 11, 31))
+  // 结束日期后推到所在周的周日
   const endDay = end.getDay()
   if (endDay !== 0) {
     end.setDate(end.getDate() + (7 - endDay))
@@ -124,7 +139,8 @@ export function buildHeatmapData(dailyStats, year) {
   // 按周构建网格
   const weeks = []
   const monthLabels = []
-  let lastMonth = -1
+  const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+  let lastMonthKey = ''
   const cursor = new Date(start)
 
   while (cursor <= end) {
@@ -135,16 +151,18 @@ export function buildHeatmapData(dailyStats, year) {
       const dateStr = formatDate(cursor)
       const isFuture = cursor > today
 
-      // 记录月份标签（每列只检查周一，且只记录目标年份内的月份）
+      // 记录月份标签（每列只检查周一）
       if (day === 0) {
         const m = cursor.getMonth()
         const y = cursor.getFullYear()
-        if (m !== lastMonth) {
-          lastMonth = m
-          // 跳过不属于目标年份的月份（如上一年12月），避免与1月标签重叠
-          if (y === year) {
-            const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
-            monthLabels.push({ label: monthNames[m], colIndex })
+        // 近一年模式用「年-月」作 key，避免跨年首尾同月合并；按年模式只区分月份
+        const monthKey = recentMode ? `${y}-${m}` : m
+        if (monthKey !== lastMonthKey) {
+          lastMonthKey = monthKey
+          // 按年模式跳过不属于目标年份的月份（如上一年12月），避免与1月标签重叠
+          if (recentMode || y === year) {
+            const label = recentMode ? `${y}/${m + 1}` : monthNames[m]
+            monthLabels.push({ label, colIndex })
           }
         }
       }

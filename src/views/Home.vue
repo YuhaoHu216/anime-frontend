@@ -10,6 +10,7 @@
         :heatmap-data="heatmapData"
         :year="selectedYear"
         :loading="loading"
+        :show-recent="true"
         @year-change="handleYearChange"
       />
       <TodayStatus :today-stats="todayStats" :recent-logs="recentLogs" :loading="loading" />

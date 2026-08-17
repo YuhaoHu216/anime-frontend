@@ -5,21 +5,33 @@
         <div class="heatmap-header-bar">
           <span class="heatmap-title">追番记录</span>
           <div class="year-selector">
-            <el-button
-              :icon="ArrowLeft"
-              :disabled="year <= minYear"
+            <el-select
+              v-if="showRecent"
+              :model-value="year"
+              class="year-select"
               size="small"
-              text
-              @click="prevYear"
-            />
-            <span class="year-label">{{ year }}</span>
-            <el-button
-              :icon="ArrowRight"
-              :disabled="year >= maxYear"
-              size="small"
-              text
-              @click="nextYear"
-            />
+              @change="onRangeChange"
+            >
+              <el-option label="近一年" value="recent" />
+              <el-option v-for="y in availableYears" :key="y" :label="y" :value="y" />
+            </el-select>
+            <template v-else>
+              <el-button
+                :icon="ArrowLeft"
+                :disabled="year <= minYear"
+                size="small"
+                text
+                @click="prevYear"
+              />
+              <span class="year-label">{{ year }}</span>
+              <el-button
+                :icon="ArrowRight"
+                :disabled="year >= maxYear"
+                size="small"
+                text
+                @click="nextYear"
+              />
+            </template>
           </div>
         </div>
       </template>
@@ -98,8 +110,9 @@ const CELL_STEP = CELL_SIZE + CELL_GAP
 
 const props = defineProps({
   heatmapData: { type: Object, default: () => ({ weeks: [], monthLabels: [] }) },
-  year: { type: Number, required: true },
+  year: { type: [Number, String], required: true },
   loading: { type: Boolean, default: false },
+  showRecent: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['year-change'])
@@ -113,6 +126,11 @@ function prevYear() {
 }
 function nextYear() {
   if (props.year < maxYear) emit('year-change', props.year + 1)
+}
+
+// 下拉选择（近一年 / 年份）
+function onRangeChange(value) {
+  emit('year-change', value)
 }
 
 // 星期标签：周一至周日，只标注一三五
@@ -173,6 +191,10 @@ const gridWidth = computed(() => {
   min-width: 48px;
   text-align: center;
   user-select: none;
+}
+
+.year-select {
+  width: 104px;
 }
 
 /* 横向滚动容器 */
@@ -303,6 +325,10 @@ const gridWidth = computed(() => {
   .year-label {
     font-size: 14px;
     min-width: 40px;
+  }
+
+  .year-select {
+    width: 96px;
   }
 }
 </style>
