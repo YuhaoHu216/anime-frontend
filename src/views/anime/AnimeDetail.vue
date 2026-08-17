@@ -82,17 +82,17 @@
 
           <div class="detail-actions">
             <el-button v-if="userStore.isLoggedIn" type="primary" @click="showAddCollection = true">
-              <el-icon><Star /></el-icon>加入收藏
+              <el-icon><Star /></el-icon><span>加入收藏</span>
             </el-button>
             <el-button v-if="userStore.isLoggedIn" type="success" @click="showWatchLog = true">
-              <el-icon><Timer /></el-icon>记录追番
+              <el-icon><Timer /></el-icon><span>记录追番</span>
             </el-button>
             <template v-if="userStore.isAdmin || userStore.userInfo?.id === anime.submittedBy">
               <el-button type="warning" @click="$router.push(`/anime/${anime.id}/edit`)">
-                <el-icon><Edit /></el-icon>编辑
+                <el-icon><Edit /></el-icon><span>编辑</span>
               </el-button>
               <el-button type="danger" @click="handleDelete">
-                <el-icon><Delete /></el-icon>删除
+                <el-icon><Delete /></el-icon><span>删除</span>
               </el-button>
             </template>
           </div>
@@ -127,6 +127,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Star, Timer, Edit, Delete } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { getAnimeById, deleteAnime } from '@/api/anime'
 import { getCollections, addToCollection } from '@/api/collection'
