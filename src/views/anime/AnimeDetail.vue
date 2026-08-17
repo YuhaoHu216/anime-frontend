@@ -60,24 +60,24 @@
 
           <div v-if="anime.episodes?.length" class="episode-section">
             <h3 class="episode-title">剧集列表</h3>
-            <el-table :data="anime.episodes" border size="small" :row-class-name="episodeRowClass">
-              <el-table-column prop="epNo" label="集数" width="90" />
-              <el-table-column label="状态" width="80">
-                <template #default="{ row }">
-                  <el-tag v-if="isWatchedEp(row)" type="success" size="small">已看</el-tag>
-                  <span v-else class="ep-unwatched">未看</span>
+            <div class="episode-grid">
+              <el-tooltip
+                v-for="ep in anime.episodes"
+                :key="ep.epNo"
+                placement="top"
+                effect="light"
+              >
+                <template #content>
+                  <div class="ep-tip">
+                    <div class="ep-tip-name">{{ ep.name || `第 ${ep.epNo} 集` }}</div>
+                    <div v-if="ep.airDate" class="ep-tip-row">放送：{{ ep.airDate }}</div>
+                    <div v-if="formatSecondsToDuration(ep.duration)" class="ep-tip-row">时长：{{ formatSecondsToDuration(ep.duration) }}</div>
+                    <div class="ep-tip-row" :class="{ 'ep-tip-watched': isWatchedEp(ep) }">{{ isWatchedEp(ep) ? '已看' : '未看' }}</div>
+                  </div>
                 </template>
-              </el-table-column>
-              <el-table-column prop="name" label="集名" min-width="200">
-                <template #default="{ row }">{{ row.name || '-' }}</template>
-              </el-table-column>
-              <el-table-column prop="airDate" label="放送日期" width="130">
-                <template #default="{ row }">{{ row.airDate || '-' }}</template>
-              </el-table-column>
-              <el-table-column label="时长" width="110">
-                <template #default="{ row }">{{ formatSecondsToDuration(row.duration) || '-' }}</template>
-              </el-table-column>
-            </el-table>
+                <div class="episode-block" :class="{ watched: isWatchedEp(ep) }">{{ ep.epNo }}</div>
+              </el-tooltip>
+            </div>
           </div>
 
           <div class="detail-actions">
@@ -181,10 +181,6 @@ function isWatchedEp(row) {
   return watchProgress.value.watchedEpNos?.includes(no) || false
 }
 
-function episodeRowClass({ row }) {
-  return isWatchedEp(row) ? 'watched-row' : ''
-}
-
 async function loadCollections() {
   if (!userStore.isLoggedIn) return
   try {
@@ -266,6 +262,56 @@ onMounted(() => {
 .episode-section { margin-top: 24px; }
 .episode-title { font-size: 16px; font-weight: 600; color: #5c4b55; margin-bottom: 12px; }
 
+.episode-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.episode-block {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e4e7ed;
+  color: #606266;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: #ff8a5c;
+    color: #ff8a5c;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  &.watched {
+    background: #e3f5ec;
+    border-color: #b6e3cf;
+    color: #67c23a;
+  }
+}
+
+.ep-tip {
+  .ep-tip-name {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: #5c4b55;
+  }
+  .ep-tip-row {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #9a8477;
+  }
+  .ep-tip-watched { color: #67c23a; font-weight: 600; }
+}
+
 .watch-progress {
   margin-top: 16px;
   padding: 10px 14px;
@@ -274,8 +320,6 @@ onMounted(() => {
   color: #9a8477;
   .label { font-weight: 600; color: #9a8477; margin-right: 8px; }
 }
-.ep-unwatched { color: #c0c4cc; font-size: 12px; }
-:deep(.watched-row) { background-color: #e3f5ec !important; }
 
 .detail-actions {
   margin-top: 24px;
