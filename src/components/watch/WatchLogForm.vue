@@ -35,7 +35,7 @@
           >{{ ep.epNo }}</el-button>
         </div>
         <p class="ep-hint">
-          点击勾选本次观看的剧集（可多选、含番外）；<span class="tip-watched">绿色</span>为之前已看过，<span class="tip-selected">蓝色</span>为本次勾选
+          点击勾选本次观看的剧集（可多选、含番外）；<span class="tip-watched">绿色</span>为之前已看过，<span class="tip-selected">橙色</span>为本次勾选
         </p>
       </el-form-item>
       <el-form-item v-else-if="form.animeId && episodesLoaded" label="剧集点选">
