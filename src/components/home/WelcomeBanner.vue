@@ -12,7 +12,7 @@
             {{ greetingText }}，{{ username }}！
           </template>
           <template v-else>
-            欢迎来到动漫追番
+            欢迎来到番屿
           </template>
         </h2>
       </div>

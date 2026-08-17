@@ -6,7 +6,7 @@
         <Fold v-else />
       </el-icon>
       <router-link to="/home" class="header-logo">
-        <span class="logo-text">动漫追番</span>
+        <span class="logo-text">番屿</span>
       </router-link>
     </div>
 

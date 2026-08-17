@@ -2,7 +2,7 @@
   <div class="share-page">
     <!-- 顶部导航 -->
     <header class="share-header">
-      <router-link to="/home" class="share-logo">动漫追番</router-link>
+      <router-link to="/home" class="share-logo">番屿</router-link>
       <div class="share-actions">
         <template v-if="userStore.isLoggedIn">
           <el-button text @click="$router.push('/home')">进入我的主页</el-button>

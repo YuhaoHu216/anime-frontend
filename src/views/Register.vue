@@ -2,7 +2,7 @@
   <div class="register-page">
     <div class="register-card">
       <h1 class="register-title">创建账号</h1>
-      <p class="register-subtitle">加入动漫追番，记录你的追番之旅</p>
+      <p class="register-subtitle">加入番屿，记录你的追番之旅</p>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="0" size="large">
         <el-form-item prop="account">
           <el-input v-model="form.account" placeholder="账号（登录用）" />

@@ -1,7 +1,7 @@
 <template>
   <div class="login-page">
     <div class="login-card">
-      <h1 class="login-title">动漫追番</h1>
+      <h1 class="login-title">番屿</h1>
       <p class="login-subtitle">登录你的账号</p>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="0" size="large">
         <el-form-item prop="account">

@@ -4,7 +4,7 @@
       <button class="back-btn" @click="$router.back()">
         <el-icon><ArrowLeft /></el-icon>返回
       </button>
-      <router-link to="/home" class="share-logo">动漫追番</router-link>
+      <router-link to="/home" class="share-logo">番屿</router-link>
       <span class="header-placeholder" />
     </header>
 

@@ -54,7 +54,7 @@ const router = createRouter({
 // 路由守卫
 router.beforeEach(async (to, from, next) => {
   // 设置页面标题
-  document.title = to.meta.title ? `${to.meta.title} - 动漫追番` : '动漫追番'
+  document.title = to.meta.title ? `${to.meta.title} - 番屿` : '番屿'
 
   const userStore = useUserStore()
 
