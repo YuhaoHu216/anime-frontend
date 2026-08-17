@@ -14,7 +14,7 @@
       <template v-if="userStore.isLoggedIn">
         <el-dropdown trigger="click" @command="handleCommand">
           <span class="user-info">
-            <el-avatar :size="32" :src="userStore.userInfo?.avatarUrl" icon="UserFilled" />
+            <el-avatar :size="32" :src="getFileUrl(userStore.userInfo?.avatarUrl)" icon="UserFilled" />
             <span class="username">{{ userStore.userInfo?.username || '用户' }}</span>
             <el-icon><ArrowDown /></el-icon>
           </span>
@@ -50,6 +50,7 @@
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/stores/user'
+import { getFileUrl } from '@/api/file'
 
 defineProps({
   collapsed: Boolean,

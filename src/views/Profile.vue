@@ -1,3 +1,4 @@
+
 <template>
   <LoginGuard>
     <div class="page-container">
@@ -7,7 +8,21 @@
       <template #header><span>基本资料</span></template>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="头像">
-          <el-avatar :size="80" :src="userStore.userInfo?.avatarUrl" icon="UserFilled" />
+          <el-upload
+            class="avatar-uploader"
+            :auto-upload="false"
+            :show-file-list="false"
+            accept="image/*"
+            :on-change="handleAvatarChange"
+          >
+            <div class="avatar-wrap">
+              <el-avatar :size="80" :src="avatarDisplay" icon="UserFilled" />
+              <div class="avatar-mask">
+                <el-icon><Camera /></el-icon>
+                <span>更换头像</span>
+              </div>
+            </div>
+          </el-upload>
         </el-form-item>
         <el-form-item label="用户名" prop="username">
           <el-input v-model="form.username" />
@@ -71,6 +86,29 @@
         <el-button type="primary" @click="handleCopyLink">复制链接</el-button>
       </div>
     </el-card>
+
+    <!-- 头像裁剪对话框 -->
+    <el-dialog v-model="cropVisible" title="裁剪头像" width="440px" append-to-body>
+      <div class="cropper-box">
+        <VueCropper
+          ref="cropperRef"
+          :img="cropImg"
+          :fixed="true"
+          :fixed-number="[1, 1]"
+          :auto-crop="true"
+          :auto-crop-width="280"
+          :auto-crop-height="280"
+          :center-box="true"
+          :output-size="256"
+          :output-type="'blob'"
+        />
+      </div>
+      <p class="crop-tip">拖动灰色区域移动图片，拖动圆框调整取景位置</p>
+      <template #footer>
+        <el-button @click="cropVisible = false">取消</el-button>
+        <el-button type="primary" :loading="uploading" @click="handleCropConfirm">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
   </LoginGuard>
 </template>
@@ -80,6 +118,9 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { updateProfile, changePassword, getPrivacy, updatePrivacy } from '@/api/user'
+import { uploadFile, getFileUrl } from '@/api/file'
+import { VueCropper } from 'vue-cropper'
+import 'vue-cropper/dist/index.css'
 import LoginGuard from '@/components/common/LoginGuard.vue'
 
 const userStore = useUserStore()
@@ -172,6 +213,63 @@ async function handleCopyLink() {
   }
 }
 
+// 头像裁剪上传：选图 → 缩放/移动取景 → 确认后上传并保存
+const cropVisible = ref(false)
+const cropImg = ref('')
+const cropperRef = ref(null)
+const uploading = ref(false)
+
+const avatarDisplay = computed(() => getFileUrl(userStore.userInfo?.avatarUrl))
+
+function handleAvatarChange(uploadFileObj) {
+  const file = uploadFileObj.raw || uploadFileObj
+  if (!file || !file.type?.startsWith('image/')) {
+    ElMessage.error('请选择图片文件')
+    return
+  }
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    cropImg.value = e.target.result
+    cropVisible.value = true
+  }
+  reader.readAsDataURL(file)
+}
+
+function getCropBlob() {
+  return new Promise((resolve) => {
+    cropperRef.value?.getCropBlob((blob) => resolve(blob))
+  })
+}
+
+async function handleCropConfirm() {
+  uploading.value = true
+  try {
+    const blob = await getCropBlob()
+    if (!blob) {
+      ElMessage.error('裁剪失败，请重试')
+      return
+    }
+    const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }
+    const ext = extMap[blob.type] || 'png'
+    const file = new File([blob], `avatar.${ext}`, { type: blob.type })
+    // 不传 animeId → 后端按当前登录用户上传头像
+    const res = await uploadFile(file)
+    // updateProfile 是全量更新，头像保存需带当前资料字段，避免 username 等被置空
+    const info = userStore.userInfo || {}
+    await updateProfile({
+      username: info.username ?? '',
+      email: info.email,
+      phoneNumber: info.phoneNumber,
+      avatarUrl: res.data,
+    })
+    await userStore.fetchUserInfo()
+    cropVisible.value = false
+    ElMessage.success('头像已更新')
+  } catch { /* 错误由拦截器统一提示 */ } finally {
+    uploading.value = false
+  }
+}
+
 async function handleSave() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -220,5 +318,65 @@ onMounted(loadPrivacy)
 .share-link-row {
   display: flex;
   gap: 8px;
+}
+
+.avatar-uploader {
+  .avatar-wrap {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    overflow: hidden;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover .avatar-mask { opacity: 1; }
+  }
+
+  .avatar-mask {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+}
+
+.cropper-box {
+  width: 100%;
+  height: 320px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.crop-tip {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: #9a8477;
+}
+
+/* 圆形取景框：裁剪框/显示层/拖动层裁为圆形，圆外被 modal 遮罩压暗 */
+:deep(.cropper-crop-box),
+:deep(.cropper-view-box),
+:deep(.cropper-face) {
+  border-radius: 50%;
+}
+
+:deep(.cropper-view-box) {
+  overflow: hidden;
+}
+
+/* 圆形裁剪框只保留圆上四个方向点，隐藏正方形四角悬浮在圆外的点 */
+:deep(.point1),
+:deep(.point3),
+:deep(.point6),
+:deep(.point8) {
+  display: none !important;
 }
 </style>

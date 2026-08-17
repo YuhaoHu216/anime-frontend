@@ -20,7 +20,7 @@
       <template v-else-if="profile">
         <!-- 个人信息 -->
         <section v-if="profile.privacy.profilePublic" class="share-profile-card">
-          <el-avatar :size="80" :src="profile.user.avatarUrl" />
+          <el-avatar :size="80" :src="getFileUrl(profile.user.avatarUrl)" />
           <div class="profile-text">
             <h2>{{ profile.user.username || profile.user.account }}</h2>
             <p v-if="profile.user.createdAt">加入于 {{ (profile.user.createdAt || '').slice(0, 10) }}</p>
@@ -74,6 +74,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getShareProfile } from '@/api/share'
+import { getFileUrl } from '@/api/file'
 import { buildHeatmapData, getYearDateRange, getTodayStats } from '@/utils/date'
 import StatCards from '@/components/home/StatCards.vue'
 import ContributionHeatmap from '@/components/home/ContributionHeatmap.vue'
