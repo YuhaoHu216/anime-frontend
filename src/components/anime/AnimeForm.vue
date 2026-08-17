@@ -147,7 +147,7 @@
               <div class="cover-preview" :style="coverStyle">
                 <img v-if="coverPreview" :src="coverPreview" alt="封面预览" />
                 <template v-else>
-                  <el-icon :size="56"><Plus /></el-icon>
+                  <el-icon :size="40"><Plus /></el-icon>
                   <span>点击选择封面</span>
                 </template>
               </div>
@@ -585,8 +585,7 @@ async function handleSubmit() {
 
 .cover-upload {
   .cover-preview {
-    width: 100%;
-    max-width: 220px;
+    width: 220px;
     height: 293px;
     border: 2px dashed #ffd3ae;
     border-radius: 8px;
@@ -598,8 +597,8 @@ async function handleSubmit() {
     background-size: cover;
     background-position: center;
     color: #9a8477;
-    font-size: 35px;
-    gap: 60px;
+    font-size: 16px;
+    gap: 24px;
     transition: border-color 0.2s;
     overflow: hidden;
 
