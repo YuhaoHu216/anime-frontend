@@ -76,7 +76,7 @@
                 <div
                   class="heatmap-cell"
                   :class="{ future: !cell }"
-                  :style="{ backgroundColor: cell ? HEAT_COLORS[cell.level] : 'transparent' }"
+                  :style="{ backgroundColor: getCellColor(cell) }"
                 />
               </el-tooltip>
             </div>
@@ -131,6 +131,13 @@ function nextYear() {
 // 下拉选择（近一年 / 年份）
 function onRangeChange(value) {
   emit('year-change', value)
+}
+
+// 格子背景色：无记录（count 为 0）显示纯白，有记录按等级取色
+function getCellColor(cell) {
+  if (!cell) return 'transparent'
+  if (cell.count === 0) return 'rgb(239, 242, 245)'
+  return HEAT_COLORS[cell.level]
 }
 
 // 星期标签：周一至周日，只标注一三五

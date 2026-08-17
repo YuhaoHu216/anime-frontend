@@ -25,14 +25,27 @@
       </el-form-item>
       <el-form-item v-if="allEpisodes.length" label="剧集点选">
         <div class="ep-picker">
-          <el-button
+          <el-tooltip
             v-for="ep in allEpisodes"
             :key="ep.epNo"
-            :type="epButtonType(ep.epNo)"
-            size="small"
-            class="ep-chip"
-            @click="toggleEp(ep.epNo)"
-          >{{ ep.epNo }}</el-button>
+            placement="top"
+            :disabled="!hasEpInfo(ep)"
+          >
+            <template #content>
+              <div class="ep-tip">
+                <div class="ep-tip-title">第 {{ ep.epNo }} 集</div>
+                <div v-if="ep.name" class="ep-tip-row">集名：{{ ep.name }}</div>
+                <div v-if="ep.airDate" class="ep-tip-row">播出日期：{{ ep.airDate }}</div>
+                <div v-if="epDurationText(ep)" class="ep-tip-row">时长：{{ epDurationText(ep) }}</div>
+              </div>
+            </template>
+            <el-button
+              :type="epButtonType(ep.epNo)"
+              size="small"
+              class="ep-chip"
+              @click="toggleEp(ep.epNo)"
+            >{{ ep.epNo }}</el-button>
+          </el-tooltip>
         </div>
         <p class="ep-hint">
           点击勾选本次观看的剧集（可多选、含番外）；<span class="tip-watched">绿色</span>为之前已看过，<span class="tip-selected">橙色</span>为本次勾选
@@ -57,6 +70,7 @@ import { ref, reactive, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { addWatchLog, updateWatchLog, getWatchProgress } from '@/api/watch'
 import { searchAnime, getAnimeById } from '@/api/anime'
+import { formatSecondsToDuration } from '@/utils/duration'
 
 const props = defineProps({
   animeId: { type: Number, default: null },
@@ -148,6 +162,16 @@ function epButtonType(epNo) {
   if (isSelected(epNo)) return 'primary'
   if (isWatched(epNo)) return 'success'
   return 'default'
+}
+
+// 悬浮提示：某集时长文本（无时长返回空串）
+function epDurationText(ep) {
+  return formatSecondsToDuration(ep.duration)
+}
+
+// 悬浮提示：该集是否存在可展示的补充信息（集名/播出日期/时长）
+function hasEpInfo(ep) {
+  return !!(ep.name || ep.airDate || formatSecondsToDuration(ep.duration))
 }
 
 function toggleEp(epNo) {
@@ -259,6 +283,7 @@ async function handleSubmit() {
 
 <style lang="scss" scoped>
 .ep-hint {
+  flex-basis: 100%;
   margin: 0 0 8px;
   font-size: 12px;
   color: #9a8477;
@@ -275,4 +300,15 @@ async function handleSubmit() {
 }
 .tip-watched { color: #5cbf95; font-weight: 600; }
 .tip-selected { color: #ff8a5c; font-weight: 600; }
+.ep-tip {
+  line-height: 1.6;
+  font-size: 12px;
+  .ep-tip-title {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .ep-tip-row {
+    margin-top: 2px;
+  }
+}
 </style>

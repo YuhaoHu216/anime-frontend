@@ -72,7 +72,8 @@
                     <div class="ep-tip-name">{{ ep.name || `第 ${ep.epNo} 集` }}</div>
                     <div v-if="ep.airDate" class="ep-tip-row">放送：{{ ep.airDate }}</div>
                     <div v-if="formatSecondsToDuration(ep.duration)" class="ep-tip-row">时长：{{ formatSecondsToDuration(ep.duration) }}</div>
-                    <div class="ep-tip-row" :class="{ 'ep-tip-watched': isWatchedEp(ep) }">{{ isWatchedEp(ep) ? '已看' : '未看' }}</div>
+                    <div v-if="isWatchedEp(ep)" class="ep-tip-row ep-tip-watched">已看于 {{ watchedDatesOf(ep).join('、') }}</div>
+                    <div v-else class="ep-tip-row">未看</div>
                   </div>
                 </template>
                 <div class="episode-block" :class="{ watched: isWatchedEp(ep) }">{{ ep.epNo }}</div>
@@ -147,7 +148,7 @@ const collections = ref([])
 const selectedCollection = ref(null)
 const showAddCollection = ref(false)
 const showWatchLog = ref(false)
-const watchProgress = ref({ maxEpEnd: 0, watchedEpNos: [] })
+const watchProgress = ref({ maxEpEnd: 0, watchedEpNos: [], watchedEpDates: {} })
 
 const coverSrc = computed(() => getFileUrl(anime.value?.coverUrl))
 
@@ -182,13 +183,19 @@ async function loadWatchProgress() {
   if (!userStore.isLoggedIn || !anime.value) return
   try {
     const res = await getWatchProgress(anime.value.id)
-    watchProgress.value = res.data || { maxEpEnd: 0, watchedEpNos: [] }
+    watchProgress.value = res.data || { maxEpEnd: 0, watchedEpNos: [], watchedEpDates: {} }
   } catch { /* ignore */ }
 }
 
 function isWatchedEp(row) {
   const no = String(row.epNo || '').trim()
   return watchProgress.value.watchedEpNos?.includes(no) || false
+}
+
+// 某集的观看日期列表（yyyy-MM-dd，按日期升序）
+function watchedDatesOf(row) {
+  const no = String(row.epNo || '').trim()
+  return watchProgress.value.watchedEpDates?.[no] || []
 }
 
 async function loadCollections() {
