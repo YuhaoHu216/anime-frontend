@@ -4,88 +4,110 @@
     <div class="page-container">
     <h1 class="page-title">个人中心</h1>
 
-    <el-card class="profile-card">
-      <template #header><span>基本资料</span></template>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="头像">
-          <el-upload
-            class="avatar-uploader"
-            :auto-upload="false"
-            :show-file-list="false"
-            accept="image/*"
-            :on-change="handleAvatarChange"
-          >
-            <div class="avatar-wrap">
-              <el-avatar :size="80" :src="avatarDisplay" icon="UserFilled" />
-              <div class="avatar-mask">
-                <el-icon><Camera /></el-icon>
-                <span>更换头像</span>
-              </div>
-            </div>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" />
-        </el-form-item>
-        <el-form-item label="账号">
-          <el-input :model-value="userStore.userInfo?.account" disabled />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" />
-        </el-form-item>
-        <el-form-item label="手机号" prop="phoneNumber">
-          <el-input v-model="form.phoneNumber" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="profile-card">
-      <template #header><span>修改密码</span></template>
-      <el-form ref="pwdFormRef" :model="pwdForm" :rules="pwdRules" label-width="100px">
-        <el-form-item label="旧密码" prop="oldPassword">
-          <el-input v-model="pwdForm.oldPassword" type="password" show-password />
-        </el-form-item>
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input v-model="pwdForm.newPassword" type="password" show-password />
-        </el-form-item>
-        <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input v-model="pwdForm.confirmPassword" type="password" show-password />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="warning" :loading="changing" @click="handleChangePwd">修改密码</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="profile-card">
-      <template #header><span>隐私设置</span></template>
-      <el-form label-width="120px">
-        <el-form-item label="个人信息公开">
-          <el-switch v-model="privacy.profilePublic" />
-        </el-form-item>
-        <el-form-item label="收藏夹公开">
-          <el-switch v-model="privacy.collectionPublic" />
-        </el-form-item>
-        <el-form-item label="追番记录公开">
-          <el-switch v-model="privacy.watchPublic" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :loading="privacySaving" @click="handleSavePrivacy">保存隐私设置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="profile-card">
-      <template #header><span>分享我的主页</span></template>
-      <p class="share-tip">开启上方隐私开关后，他人可通过以下链接访问你的公开信息</p>
-      <div class="share-link-row">
-        <el-input :model-value="shareLink" readonly />
-        <el-button type="primary" @click="handleCopyLink">复制链接</el-button>
+    <div class="profile-banner">
+      <div class="banner-avatar" @click="triggerAvatarPicker">
+        <el-avatar :size="72" :src="avatarDisplay" icon="UserFilled" />
+        <div class="banner-avatar-edit"><el-icon><Camera /></el-icon></div>
       </div>
-    </el-card>
+      <div class="banner-info">
+        <div class="banner-name">{{ userStore.userInfo?.username || '未设置用户名' }}</div>
+        <div class="banner-meta">
+          <span class="banner-account">账号：{{ userStore.userInfo?.account || '-' }}</span>
+        </div>
+      </div>
+      <div class="banner-action">
+        <el-button round @click="triggerAvatarPicker">更换头像</el-button>
+      </div>
+      <input ref="bannerFileRef" type="file" accept="image/*" class="hidden-input" @change="onBannerFileChange" />
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-col">
+        <el-card class="profile-card">
+          <template #header>
+            <div class="card-header">
+              <el-icon class="card-header-icon"><User /></el-icon>
+              <span>个人资料</span>
+            </div>
+          </template>
+          <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+            <el-form-item label="用户名" prop="username">
+              <el-input v-model="form.username" />
+            </el-form-item>
+            <el-form-item label="邮箱" prop="email">
+              <el-input v-model="form.email" />
+            </el-form-item>
+            <el-form-item label="手机号" prop="phoneNumber">
+              <el-input v-model="form.phoneNumber" />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+            </el-form-item>
+          </el-form>
+
+          <div class="form-divider"></div>
+          <div class="section-title">修改密码</div>
+          <el-form ref="pwdFormRef" :model="pwdForm" :rules="pwdRules" label-width="100px">
+            <el-form-item label="旧密码" prop="oldPassword">
+              <el-input v-model="pwdForm.oldPassword" type="password" show-password />
+            </el-form-item>
+            <el-form-item label="新密码" prop="newPassword">
+              <el-input v-model="pwdForm.newPassword" type="password" show-password />
+            </el-form-item>
+            <el-form-item label="确认密码" prop="confirmPassword">
+              <el-input v-model="pwdForm.confirmPassword" type="password" show-password />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="warning" :loading="changing" @click="handleChangePwd">修改密码</el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
+      </div>
+
+      <div class="profile-col">
+        <el-card class="profile-card">
+          <template #header>
+            <div class="card-header">
+              <el-icon class="card-header-icon"><Share /></el-icon>
+              <span>分享与隐私</span>
+            </div>
+          </template>
+          <div class="privacy-list">
+            <div class="privacy-item">
+              <div class="privacy-item-info">
+                <div class="privacy-item-name">个人信息公开</div>
+                <div class="privacy-item-desc">开启后，访客可在公开主页看到你的基本资料</div>
+              </div>
+              <el-switch v-model="privacy.profilePublic" />
+            </div>
+            <div class="privacy-item">
+              <div class="privacy-item-info">
+                <div class="privacy-item-name">收藏夹公开</div>
+                <div class="privacy-item-desc">开启后，访客可浏览你的收藏夹内容</div>
+              </div>
+              <el-switch v-model="privacy.collectionPublic" />
+            </div>
+            <div class="privacy-item">
+              <div class="privacy-item-info">
+                <div class="privacy-item-name">追番记录公开</div>
+                <div class="privacy-item-desc">开启后，访客可查看你的追番记录</div>
+              </div>
+              <el-switch v-model="privacy.watchPublic" />
+            </div>
+          </div>
+          <div class="privacy-footer">
+            <el-button type="primary" :loading="privacySaving" @click="handleSavePrivacy">保存隐私设置</el-button>
+          </div>
+          <div class="share-section">
+            <p class="share-tip">开启上方公开开关后，他人可通过以下链接访问你的公开信息</p>
+            <div class="share-link-box">
+              <div class="share-link-text">{{ shareLink }}</div>
+              <el-button type="primary" :icon="CopyDocument" round @click="handleCopyLink">复制链接</el-button>
+            </div>
+          </div>
+        </el-card>
+      </div>
+    </div>
 
     <!-- 头像裁剪对话框 -->
     <el-dialog v-model="cropVisible" title="裁剪头像" width="440px" append-to-body>
@@ -119,6 +141,7 @@ import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { updateProfile, changePassword, getPrivacy, updatePrivacy } from '@/api/user'
 import { uploadFile, getFileUrl } from '@/api/file'
+import { User, Share, Camera, CopyDocument } from '@element-plus/icons-vue'
 import { VueCropper } from 'vue-cropper'
 import 'vue-cropper/dist/index.css'
 import LoginGuard from '@/components/common/LoginGuard.vue'
@@ -221,18 +244,27 @@ const uploading = ref(false)
 
 const avatarDisplay = computed(() => getFileUrl(userStore.userInfo?.avatarUrl))
 
-function handleAvatarChange(uploadFileObj) {
-  const file = uploadFileObj.raw || uploadFileObj
-  if (!file || !file.type?.startsWith('image/')) {
+// 顶部横幅的头像更换入口（复用裁剪流程）
+const bannerFileRef = ref(null)
+
+function triggerAvatarPicker() {
+  bannerFileRef.value?.click()
+}
+
+function onBannerFileChange(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  if (!file.type?.startsWith('image/')) {
     ElMessage.error('请选择图片文件')
     return
   }
   const reader = new FileReader()
-  reader.onload = (e) => {
-    cropImg.value = e.target.result
+  reader.onload = (ev) => {
+    cropImg.value = ev.target.result
     cropVisible.value = true
   }
   reader.readAsDataURL(file)
+  e.target.value = ''
 }
 
 function getCropBlob() {
@@ -304,9 +336,202 @@ onMounted(loadPrivacy)
 </script>
 
 <style lang="scss" scoped>
-.profile-card {
-  max-width: 600px;
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.profile-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .profile-card {
+    flex: 1;
+  }
+}
+
+/* 顶部个人资料横幅 */
+.profile-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 28px;
   margin-bottom: 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffe3c9 0%, #ffd8c0 100%);
+  border: 1px solid #f5d5c0;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+  }
+}
+
+.banner-avatar {
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+
+  :deep(.el-avatar) {
+    border: 3px solid #fff;
+    box-shadow: 0 4px 14px rgba(255, 138, 92, 0.3);
+  }
+}
+
+.banner-avatar-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ff8a5c;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border: 2px solid #fff;
+  transition: transform 0.2s;
+}
+
+.banner-avatar:hover .banner-avatar-edit { transform: scale(1.15); }
+
+.banner-info {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.banner-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #5c4b55;
+}
+
+.banner-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #8a7266;
+}
+
+.banner-action {
+  position: relative;
+  z-index: 1;
+}
+
+.hidden-input { display: none; }
+
+/* 卡片 */
+.profile-card {
+  border-radius: 14px;
+  border: 1px solid #f5e6dc;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  :deep(.el-card__header) {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f5e6dc;
+  }
+
+  :deep(.el-card__body) {
+    padding: 20px;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #5c4b55;
+}
+
+.card-header-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff0e5;
+  color: #ff8a5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+/* 表单分区 */
+.form-divider {
+  margin: 20px 0;
+  border-top: 1px solid #f5e6dc;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #5c4b55;
+  margin-bottom: 16px;
+}
+
+/* 隐私设置列表 */
+.privacy-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.privacy-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f5e6dc;
+
+  &:last-child { border-bottom: none; }
+}
+
+.privacy-item-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #5c4b55;
+}
+
+.privacy-item-desc {
+  font-size: 12px;
+  color: #b79b8f;
+  margin-top: 2px;
+}
+
+.privacy-footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 分享链接框 */
+.share-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f5e6dc;
 }
 
 .share-tip {
@@ -315,37 +540,37 @@ onMounted(loadPrivacy)
   color: #9a8477;
 }
 
-.share-link-row {
+.share-link-box {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff6f1;
+  border: 1px dashed #ffd3ae;
+  border-radius: 10px;
 }
 
-.avatar-uploader {
-  .avatar-wrap {
-    position: relative;
-    width: 80px;
-    height: 80px;
-    overflow: hidden;
-    border-radius: 50%;
-    cursor: pointer;
+.share-link-text {
+  flex: 1;
+  font-size: 13px;
+  color: #9a8477;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-    &:hover .avatar-mask { opacity: 1; }
+@media (max-width: 768px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
   }
 
-  .avatar-mask {
-    position: absolute;
-    inset: 0;
-    display: flex;
+  .profile-banner {
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    font-size: 12px;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.5);
-    opacity: 0;
-    transition: opacity 0.2s;
+    text-align: center;
+    gap: 12px;
   }
+
+  .banner-meta { justify-content: center; }
 }
 
 .cropper-box {
