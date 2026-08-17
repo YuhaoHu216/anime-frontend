@@ -75,16 +75,23 @@ export function extractWebsiteFromInfobox(infobox) {
 /**
  * 将 Bangumi 剧集元素转换为表单剧集结构
  * @param {Object} bgm - Bangumi episode 元素（ep/sort/name/name_cn/duration/airdate）
+ * @param {number} [spIndex] - 番外序号（本篇不传）
+ * @param {number} [epOffset=0] - 本篇集号偏移，第一集为第0集时使编号跟随官方从 0 开始
  * @returns {Object} { epNo, name, airDate, duration, sort }
  */
-export function convertBangumiEpisode(bgm, spIndex) {
+export function convertBangumiEpisode(bgm, spIndex, epOffset = 0) {
   const ep = bgm.ep
   const sort = bgm.sort
   const isMain = (bgm.type ?? 0) === 0
   let epNo
   if (isMain) {
-    // 本篇：用 ep（正整数集号），缺失时回退 sort
-    epNo = (ep !== null && ep !== undefined && String(ep).trim() !== '') ? String(ep) : String(sort ?? '')
+    // 本篇：用 ep（正整数集号），缺失时回退 sort；数字集号按 epOffset 偏移以跟随官方编号
+    if (ep !== null && ep !== undefined && String(ep).trim() !== '') {
+      const epNum = Number(ep)
+      epNo = Number.isFinite(epNum) ? String(epNum + epOffset) : String(ep)
+    } else {
+      epNo = String(sort ?? '')
+    }
   } else {
     // 特别篇/番外：用「SP:序号」形式，避免与正片数字集号混淆
     epNo = `SP:${spIndex}`

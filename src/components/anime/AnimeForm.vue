@@ -1,133 +1,165 @@
 <template>
   <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" class="anime-form">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-form-item label="中文名" prop="nameCn">
-          <el-input v-model="form.nameCn" placeholder="必填" />
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="日文名" prop="nameJp">
-          <el-input v-model="form.nameJp" placeholder="选填" />
-        </el-form-item>
-      </el-col>
-    </el-row>
+    <div class="form-body">
+      <div class="form-fields">
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="中文名" prop="nameCn">
+              <el-input v-model="form.nameCn" placeholder="必填" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="日文名" prop="nameJp">
+              <el-input v-model="form.nameJp" placeholder="选填" />
+            </el-form-item>
+          </el-col>
+        </el-row>
 
-    <el-row :gutter="20">
-      <el-col :span="10">
-        <el-form-item label="放送时间" prop="broadcastTime">
-          <el-date-picker
-            v-model="form.broadcastTime"
-            type="date"
-            value-format="YYYY-MM-DD"
-            placeholder="选择放送时间"
-            style="width:100%"
-          />
-        </el-form-item>
-      </el-col>
-      <el-col :span="7">
-        <el-form-item label="评分" prop="bangumiScore">
-          <el-popover
-            placement="bottom-start"
-            :width="200"
-            trigger="click"
-            :visible="pickerVisible"
-            @hide="pickerVisible = false"
-          >
-            <template #reference>
-              <el-input
-                v-model="form.bangumiScore"
-                placeholder="如：8.5"
-                @focus="pickerVisible = true"
-                @blur="onInputBlur"
+        <el-row :gutter="16">
+          <el-col :span="8">
+            <el-form-item label="放送时间" prop="broadcastTime">
+              <el-date-picker
+                v-model="form.broadcastTime"
+                type="date"
+                value-format="YYYY-MM-DD"
+                placeholder="选择放送时间"
+                style="width:100%"
               />
-            </template>
-            <div class="score-picker-panel" @mousedown.prevent>
-              <div class="score-picker-step">1. 选择整数位</div>
-              <div class="score-picker-options">
-                <span
-                  v-for="i in scoreIntegerOptions"
-                  :key="i"
-                  :class="['score-option', { active: scoreInteger === i }]"
-                  @click="onScoreIntChange(i)"
-                >{{ i }}</span>
-              </div>
-              <template v-if="scoreInteger !== null">
-                <div class="score-picker-step">2. 选择小数位</div>
-                <div class="score-picker-options">
-                  <span
-                    v-for="i in 10"
-                    :key="i - 1"
-                    :class="['score-option', 'score-option-dec', { active: scoreDecimal === i - 1 }]"
-                    @click="onScoreDecChange(i - 1)"
-                  >{{ i - 1 }}</span>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="评分" prop="bangumiScore">
+              <el-popover
+                placement="bottom-start"
+                :width="200"
+                trigger="click"
+                :visible="pickerVisible"
+                @hide="pickerVisible = false"
+              >
+                <template #reference>
+                  <el-input
+                    v-model="form.bangumiScore"
+                    placeholder="如：8.5"
+                    @focus="pickerVisible = true"
+                    @blur="onInputBlur"
+                  />
+                </template>
+                <div class="score-picker-panel" @mousedown.prevent>
+                  <div class="score-picker-step">1. 选择整数位</div>
+                  <div class="score-picker-options">
+                    <span
+                      v-for="i in scoreIntegerOptions"
+                      :key="i"
+                      :class="['score-option', { active: scoreInteger === i }]"
+                      @click="onScoreIntChange(i)"
+                    >{{ i }}</span>
+                  </div>
+                  <template v-if="scoreInteger !== null">
+                    <div class="score-picker-step">2. 选择小数位</div>
+                    <div class="score-picker-options">
+                      <span
+                        v-for="i in 10"
+                        :key="i - 1"
+                        :class="['score-option', 'score-option-dec', { active: scoreDecimal === i - 1 }]"
+                        @click="onScoreDecChange(i - 1)"
+                      >{{ i - 1 }}</span>
+                    </div>
+                  </template>
                 </div>
-              </template>
-            </div>
-          </el-popover>
-        </el-form-item>
-      </el-col>
-      <el-col :span="7">
-        <el-form-item label="总集数" prop="episode">
-          <el-popover
-            placement="bottom-start"
-            :width="220"
-            trigger="click"
-            :visible="episodePickerVisible"
-            @hide="episodePickerVisible = false"
-          >
-            <template #reference>
-              <el-input
-                v-model="form.episode"
-                placeholder="集数"
-                @focus="episodePickerVisible = true"
-                @blur="onEpisodeInputBlur"
-              />
-            </template>
-            <div class="score-picker-panel" @mousedown.prevent>
-              <div class="score-picker-step">常用集数</div>
-              <div class="score-picker-options">
-                <span
-                  v-for="n in commonEpisodes"
-                  :key="n"
-                  :class="['score-option', { active: form.episode === n }]"
-                  @click="onEpisodePick(n)"
-                >{{ n }}</span>
+              </el-popover>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="总集数" prop="episode">
+              <el-popover
+                placement="bottom-start"
+                :width="220"
+                trigger="click"
+                :visible="episodePickerVisible"
+                @hide="episodePickerVisible = false"
+              >
+                <template #reference>
+                  <el-input
+                    v-model="form.episode"
+                    placeholder="集数"
+                    @focus="episodePickerVisible = true"
+                    @blur="onEpisodeInputBlur"
+                  />
+                </template>
+                <div class="score-picker-panel" @mousedown.prevent>
+                  <div class="score-picker-step">常用集数</div>
+                  <div class="score-picker-options">
+                    <span
+                      v-for="n in commonEpisodes"
+                      :key="n"
+                      :class="['score-option', { active: form.episode === n }]"
+                      @click="onEpisodePick(n)"
+                    >{{ n }}</span>
+                  </div>
+                </div>
+              </el-popover>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="16">
+          <el-col :span="10">
+            <el-form-item label="官网" prop="officialWebsite">
+              <el-input v-model="form.officialWebsite" placeholder="选填" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="14">
+            <el-form-item label="Bangumi地址" prop="bangumiUrl">
+              <div class="bangumi-url-row">
+                <el-input v-model="form.bangumiUrl" placeholder="必填，如 https://bangumi.tv/subject/123456" />
+                <el-button
+                  type="success"
+                  :loading="parsing"
+                  :disabled="!form.bangumiUrl || parsing"
+                  @click="handleParseBangumi"
+                >
+                  {{ parsing ? '解析中...' : '解析' }}
+                </el-button>
               </div>
-            </div>
-          </el-popover>
+              <p class="bangumi-hint">仅在本地启动前端并开启 Clash 代理时可用解析功能</p>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-form-item label="简介" prop="description">
+          <el-input v-model="form.description" type="textarea" :rows="4" placeholder="必填" />
         </el-form-item>
-      </el-col>
-    </el-row>
 
-    <el-form-item label="官网" prop="officialWebsite">
-      <el-input v-model="form.officialWebsite" placeholder="选填" />
-    </el-form-item>
-
-    <el-form-item label="Bangumi地址" prop="bangumiUrl">
-      <div class="bangumi-url-row">
-        <el-input v-model="form.bangumiUrl" placeholder="必填，如 https://bangumi.tv/subject/123456" />
-        <el-button
-          type="success"
-          :loading="parsing"
-          :disabled="!form.bangumiUrl || parsing"
-          @click="handleParseBangumi"
-        >
-          {{ parsing ? '解析中...' : '解析' }}
-        </el-button>
+        <el-form-item label="标签" prop="tagIds">
+          <TagSelector v-model="form.tagIds" />
+        </el-form-item>
       </div>
-      <p class="bangumi-hint">仅在本地启动前端并开启 Clash 代理时可用解析功能</p>
-    </el-form-item>
 
-    <el-form-item label="简介" prop="description">
-      <el-input v-model="form.description" type="textarea" :rows="4" placeholder="必填" />
-    </el-form-item>
+      <div class="form-side">
+        <el-form-item label="封面" prop="cover" label-position="top">
+          <div class="cover-upload">
+            <el-upload
+              :auto-upload="false"
+              :show-file-list="false"
+              accept="image/*"
+              :on-change="handleFileChange"
+            >
+              <div class="cover-preview" :style="coverStyle">
+                <img v-if="coverPreview" :src="coverPreview" alt="封面预览" />
+                <template v-else>
+                  <el-icon :size="56"><Plus /></el-icon>
+                  <span>点击选择封面</span>
+                </template>
+              </div>
+            </el-upload>
+            <p v-if="uploading" class="upload-tip">上传中...</p>
+            <p v-if="coverUrl && !uploading" class="upload-tip upload-success">封面已就绪</p>
+          </div>
+        </el-form-item>
+      </div>
+    </div>
 
-    <el-form-item label="标签" prop="tagIds">
-      <TagSelector v-model="form.tagIds" />
-    </el-form-item>
-
-    <el-form-item label="剧集信息">
+    <el-form-item label="剧集信息" class="episode-form-item">
       <div class="episode-editor">
         <div class="episode-toolbar">
           <el-button size="small" type="primary" @click="addEpisode">添加一集</el-button>
@@ -179,25 +211,6 @@
             </template>
           </el-table-column>
         </el-table>
-      </div>
-    </el-form-item>
-
-    <el-form-item label="封面" prop="cover">
-      <div class="cover-upload">
-        <el-upload
-          :auto-upload="false"
-          :show-file-list="false"
-          accept="image/*"
-          :on-change="handleFileChange"
-        >
-          <div class="cover-preview" :style="coverStyle">
-            <img v-if="coverPreview" :src="coverPreview" alt="封面预览" />
-            <el-icon v-else :size="32"><Plus /></el-icon>
-            <span v-if="!coverPreview">点击选择封面</span>
-          </div>
-        </el-upload>
-        <p v-if="uploading" class="upload-tip">上传中...</p>
-        <p v-if="coverUrl && !uploading" class="upload-tip upload-success">封面已就绪</p>
       </div>
     </el-form-item>
 
@@ -415,11 +428,25 @@ async function syncEpisodes() {
   syncingEpisodes.value = true
   try {
     const list = await fetchSubjectEpisodes(subjectId)
+    // 判定第一集是否为第0集（如 bgm.tv/subject/132734：官方从#0开始，Bangumi 录为 ep=1、sort=0）
+    const mainList = list
+      .filter(b => (b.type ?? 0) === 0)
+      .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))
+    let epOffset = 0
+    const firstMain = mainList[0]
+    if (firstMain) {
+      const firstEp = Number(firstMain.ep)
+      const firstSort = Number(firstMain.sort)
+      // 主篇第一条 ep=0 或 sort=0 → 第一集是第0集，编号跟随官方从 0 开始
+      if (firstEp === 0 || firstSort === 0) {
+        epOffset = Number.isFinite(firstEp) ? -firstEp : 0
+      }
+    }
     let spIndex = 0
     const eps = list.map(bgm => {
       const isMain = (bgm.type ?? 0) === 0
       if (!isMain) spIndex++
-      return toEpisodeRow(convertBangumiEpisode(bgm, isMain ? undefined : spIndex))
+      return toEpisodeRow(convertBangumiEpisode(bgm, isMain ? undefined : spIndex, isMain ? epOffset : 0))
     })
     // 重新分配 sort：正片在前（1..N），番外在后（N+1..），避免番外按 Bangumi 时间线插在正片之间
     const mainEps = eps.filter(e => /^\d+$/.test(String(e.epNo || '').trim()))
@@ -496,7 +523,41 @@ async function handleSubmit() {
 
 <style lang="scss" scoped>
 .anime-form {
-  max-width: 800px;
+  max-width: 1200px;
+}
+
+.form-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.form-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-side {
+  flex-shrink: 0;
+  width: 260px;
+  padding-left: 28px;
+  border-left: 1px solid #f0e6dc;
+}
+
+.episode-form-item {
+  margin-top: 8px;
+}
+
+@media (max-width: 1080px) {
+  .form-body {
+    flex-direction: column;
+  }
+
+  .form-side {
+    width: 100%;
+    padding-left: 0;
+    border-left: none;
+  }
 }
 
 .bangumi-url-row {
@@ -524,8 +585,9 @@ async function handleSubmit() {
 
 .cover-upload {
   .cover-preview {
-    width: 180px;
-    height: 240px;
+    width: 100%;
+    max-width: 220px;
+    height: 293px;
     border: 2px dashed #ffd3ae;
     border-radius: 8px;
     display: flex;
@@ -536,8 +598,8 @@ async function handleSubmit() {
     background-size: cover;
     background-position: center;
     color: #9a8477;
-    font-size: 13px;
-    gap: 4px;
+    font-size: 35px;
+    gap: 60px;
     transition: border-color 0.2s;
     overflow: hidden;
 
