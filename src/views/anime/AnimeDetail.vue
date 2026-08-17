@@ -22,15 +22,15 @@
           </el-descriptions>
 
           <div v-if="userStore.isLoggedIn" class="watch-progress">
-            <span class="label">我的追番进度：</span>
-            <template v-if="watchProgress.maxEpEnd > 0">
-              <span>已看到第 {{ watchProgress.maxEpEnd }} 集<template v-if="anime.episode"> / 共 {{ anime.episode }} 集</template></span>
-              <span v-if="watchProgress.watchedEpNos?.length"> · 共看 {{ watchProgress.watchedEpNos.length }} 集（含番外）</span>
-            </template>
-            <template v-else-if="watchProgress.watchedEpNos?.length">
-              <span>已看番外 {{ watchProgress.watchedEpNos.length }} 集</span>
-            </template>
-            <span v-else>尚未追番</span>
+            <div class="watch-progress-head">
+              <span class="label">我的追番进度：</span>
+              <template v-if="totalEpisodeCount > 0">
+                <span class="watch-progress-text">{{ watchedCount }} / {{ totalEpisodeCount }} 集</span>
+                <span v-if="extraCount > 0" class="watch-progress-detail">（正片 {{ anime.episode }} + 番外 {{ extraCount }}）</span>
+              </template>
+              <span v-else class="watch-progress-text">暂无剧集数据</span>
+            </div>
+            <el-progress v-if="totalEpisodeCount > 0" :percentage="progressPercent" :stroke-width="10" color="#67c23a" />
           </div>
 
           <div v-if="anime.tags?.length" class="detail-tags">
@@ -155,6 +155,15 @@ const reviewStatusText = computed(() => REVIEW_STATUS_MAP[anime.value?.reviewSta
 const reviewTagType = computed(() => {
   const map = { pending: 'warning', approved: 'success', rejected: 'danger' }
   return map[anime.value?.reviewStatus] || 'info'
+})
+
+// 追番进度：已看集数（含番外）/ 总集数（正片 + 番外）
+const watchedCount = computed(() => watchProgress.value.watchedEpNos?.length || 0)
+const totalEpisodeCount = computed(() => anime.value?.episodes?.length || anime.value?.episode || 0)
+const extraCount = computed(() => Math.max(0, totalEpisodeCount.value - (anime.value?.episode || 0)))
+const progressPercent = computed(() => {
+  if (!totalEpisodeCount.value) return 0
+  return Math.round((watchedCount.value / totalEpisodeCount.value) * 100)
 })
 
 async function fetchDetail() {
@@ -314,11 +323,21 @@ onMounted(() => {
 
 .watch-progress {
   margin-top: 16px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   background: #f4f4f5;
   border-radius: 6px;
   color: #9a8477;
+
+  .watch-progress-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
   .label { font-weight: 600; color: #9a8477; margin-right: 8px; }
+  .watch-progress-text { font-weight: 600; color: #5c4b55; }
+  .watch-progress-detail { font-size: 12px; }
 }
 
 .detail-actions {
