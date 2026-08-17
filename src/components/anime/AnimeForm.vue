@@ -228,7 +228,9 @@ import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import TagSelector from '@/components/anime/TagSelector.vue'
+import { createTag } from '@/api/admin'
 import { prepareAnime } from '@/api/anime'
+import { useAppStore } from '@/stores/app'
 import { uploadFile } from '@/api/file'
 import { getFileUrl } from '@/api/file'
 import { extractSubjectId, extractWebsiteFromInfobox, convertBangumiEpisode } from '@/utils/bangumi'
@@ -241,6 +243,8 @@ const props = defineProps({
   submitText: { type: String, default: '提交' },
   onSubmit: { type: Function, required: true },
 })
+
+const appStore = useAppStore()
 
 const formRef = ref(null)
 const submitting = ref(false)
@@ -360,6 +364,13 @@ const coverStyle = computed(() => ({
   backgroundImage: coverPreview.value ? `url(${coverPreview.value})` : 'none',
 }))
 
+// 评分格式化：整数补一位小数（如 8 → "8.0"），小数原样保留（如 8.5 → "8.5"）
+function formatScore(score) {
+  const n = Number(score)
+  if (!Number.isFinite(n)) return String(score)
+  return Number.isInteger(n) ? `${n}.0` : String(n)
+}
+
 // Bangumi 地址解析：前端直连 Bangumi API 获取信息并自动填充表单
 async function handleParseBangumi() {
   const subjectId = extractSubjectId(form.bangumiUrl)
@@ -378,7 +389,7 @@ async function handleParseBangumi() {
     if (subject.summary) form.description = subject.summary.replace(/<[^>]*>/g, '').trim()
     if (subject.date) form.broadcastTime = subject.date
     if (subject.eps) form.episode = subject.eps
-    if (subject.rating?.score) form.bangumiScore = String(subject.rating.score)
+    if (subject.rating?.score) form.bangumiScore = formatScore(subject.rating.score)
     form.bangumiUrl = `https://bangumi.tv/subject/${subjectId}`
 
     // infobox 中提取官网
@@ -403,6 +414,10 @@ async function handleParseBangumi() {
       }
     }
 
+    // 同步标签：只取前四个，本地不存在则直接创建
+    const tagIds = await syncBangumiTags(subject)
+    if (tagIds.length) form.tagIds = tagIds
+
     ElMessage.success('解析成功，信息已自动填入')
   } catch (err) {
     console.error('Bangumi 解析失败:', err)
@@ -410,6 +425,33 @@ async function handleParseBangumi() {
   } finally {
     parsing.value = false
   }
+}
+
+// 同步标签：取 Bangumi 前四个标签，本地不存在则直接创建，返回标签 id 数组
+async function syncBangumiTags(subject) {
+  const names = (subject.tags || [])
+    .slice(0, 4)
+    .map(t => String(t.name || '').trim())
+    .filter(Boolean)
+  if (!names.length) return []
+
+  await appStore.fetchTags() // 确保本地标签缓存最新
+  const ids = []
+  for (const name of names) {
+    let tag = appStore.tags.find(t => t.name === name)
+    if (!tag) {
+      try {
+        const res = await createTag(name)
+        tag = res.data
+      } catch (err) {
+        console.warn('标签创建失败:', name, err)
+        continue
+      }
+      await appStore.fetchTags() // 创建后刷新缓存，供后续标签判断
+    }
+    if (tag && tag.id != null && !ids.includes(tag.id)) ids.push(tag.id)
+  }
+  return ids
 }
 
 function addEpisode() {
