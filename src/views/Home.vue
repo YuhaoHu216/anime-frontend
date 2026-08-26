@@ -59,6 +59,10 @@ const stats = ref({
   totalEpisodes: 0,
   monthEpisodes: 0,
   streakDays: 0,
+  longestStreakDays: 0,
+  longestStreakStart: null,
+  longestStreakEnd: null,
+  longestStreakEpisodes: 0,
 })
 
 // 热力图数据：用 ref + watch 保证显式更新
@@ -91,6 +95,10 @@ async function fetchData() {
       totalEpisodes: data.totalEpisodes ?? 0,
       monthEpisodes: data.monthEpisodes ?? 0,
       streakDays: data.streakDays ?? 0,
+      longestStreakDays: data.longestStreakDays ?? 0,
+      longestStreakStart: data.longestStreakStart ?? null,
+      longestStreakEnd: data.longestStreakEnd ?? null,
+      longestStreakEpisodes: data.longestStreakEpisodes ?? 0,
     }
     dailyStats.value = data.dailyStats || []
     recentLogs.value = recentRes.data || []

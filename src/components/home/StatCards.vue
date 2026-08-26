@@ -11,6 +11,7 @@
           <div class="stat-info">
             <span class="stat-value">{{ card.value }}</span>
             <span class="stat-label">{{ card.label }}</span>
+            <span v-if="card.sub" class="stat-sub">{{ card.sub }}</span>
           </div>
         </div>
       </el-card>
@@ -20,7 +21,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { VideoCamera, VideoPlay, Calendar, TrendCharts } from '@element-plus/icons-vue'
+import { VideoCamera, VideoPlay, Calendar, TrendCharts, Trophy } from '@element-plus/icons-vue'
 
 const props = defineProps({
   stats: { type: Object, default: () => ({}) },
@@ -56,7 +57,24 @@ const cards = computed(() => [
     bgColor: '#ffe4e0',
     iconColor: '#ff8a80',
   },
+  {
+    label: '最长连续追番',
+    value: `${props.stats.longestStreakDays ?? 0} 天`,
+    sub: formatLongestStreak(props.stats),
+    icon: Trophy,
+    bgColor: '#e3ecff',
+    iconColor: '#79a4ff',
+  },
 ])
+
+// 最长连续段详情：起止日期 + 段内总集数
+function formatLongestStreak(stats) {
+  const days = stats.longestStreakDays ?? 0
+  if (days <= 0) return ''
+  const start = stats.longestStreakStart || ''
+  const end = stats.longestStreakEnd || ''
+  return `${start} ~ ${end} · 共 ${stats.longestStreakEpisodes ?? 0} 集`
+}
 </script>
 
 <style lang="scss" scoped>
@@ -108,6 +126,12 @@ const cards = computed(() => [
 .stat-label {
   font-size: 13px;
   color: #b79b8f;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: #9a8477;
+  line-height: 1.4;
 }
 
 @media (max-width: 768px) {
