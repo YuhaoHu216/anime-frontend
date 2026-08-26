@@ -186,13 +186,25 @@ function getCellColor(cell) {
 // 星期标签：周一至周日，只标注一三五
 const dayLabels = ['一', '', '三', '', '五', '', '日']
 
-// 计算月份标签的绝对定位
+// 估算月份标签文字宽度（11px 字体：数字/斜杠约 6px，中文约 11px）
+function estimateLabelWidth(label) {
+  let width = 0
+  for (const ch of label) {
+    width += /[0-9/]/.test(ch) ? 6 : 11
+  }
+  return width
+}
+
+// 月份标签定位：默认跟随所在列，若与上一个标签重叠则向右避让，保证文字不重叠（不跳过任何月份）
 const monthStyles = computed(() => {
   if (!props.heatmapData.monthLabels) return []
-  return props.heatmapData.monthLabels.map((ml) => ({
-    label: ml.label,
-    left: ml.colIndex * CELL_STEP,
-  }))
+  let rightEdge = 0
+  return props.heatmapData.monthLabels.map((ml) => {
+    const ideal = ml.colIndex * CELL_STEP
+    const left = Math.max(ideal, rightEdge)
+    rightEdge = left + estimateLabelWidth(ml.label) + 8
+    return { label: ml.label, left }
+  })
 })
 
 // 网格总宽度
