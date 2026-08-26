@@ -78,25 +78,22 @@
                 <div class="privacy-item-name">个人信息公开</div>
                 <div class="privacy-item-desc">开启后，访客可在公开主页看到你的基本资料</div>
               </div>
-              <el-switch v-model="privacy.profilePublic" />
+              <el-switch v-model="privacy.profilePublic" :loading="privacySaving" @change="handlePrivacyChange" />
             </div>
             <div class="privacy-item">
               <div class="privacy-item-info">
                 <div class="privacy-item-name">收藏夹公开</div>
                 <div class="privacy-item-desc">开启后，访客可浏览你的收藏夹内容</div>
               </div>
-              <el-switch v-model="privacy.collectionPublic" />
+              <el-switch v-model="privacy.collectionPublic" :loading="privacySaving" @change="handlePrivacyChange" />
             </div>
             <div class="privacy-item">
               <div class="privacy-item-info">
                 <div class="privacy-item-name">追番记录公开</div>
                 <div class="privacy-item-desc">开启后，访客可查看你的追番记录</div>
               </div>
-              <el-switch v-model="privacy.watchPublic" />
+              <el-switch v-model="privacy.watchPublic" :loading="privacySaving" @change="handlePrivacyChange" />
             </div>
-          </div>
-          <div class="privacy-footer">
-            <el-button type="primary" :loading="privacySaving" @click="handleSavePrivacy">保存隐私设置</el-button>
           </div>
           <div class="share-section">
             <p class="share-tip">开启上方公开开关后，他人可通过以下链接访问你的公开信息</p>
@@ -217,12 +214,16 @@ async function loadPrivacy() {
   } catch { /* handled */ }
 }
 
-async function handleSavePrivacy() {
+// 开关即改即存
+async function handlePrivacyChange() {
   privacySaving.value = true
   try {
     await updatePrivacy({ ...privacy })
-    ElMessage.success('隐私设置已保存')
-  } catch { /* handled */ } finally {
+  } catch {
+    // 保存失败：回滚为服务端当前值并提示
+    await loadPrivacy()
+    ElMessage.error('隐私设置保存失败')
+  } finally {
     privacySaving.value = false
   }
 }
@@ -519,12 +520,6 @@ onMounted(loadPrivacy)
   font-size: 12px;
   color: #b79b8f;
   margin-top: 2px;
-}
-
-.privacy-footer {
-  margin-top: 16px;
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* 分享链接框 */
