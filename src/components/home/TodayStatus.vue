@@ -29,7 +29,7 @@
           <div v-for="log in recentLogs" :key="log.id" class="recent-item">
             <span class="recent-date">{{ log.watchDate }}</span>
             <span class="recent-anime">{{ log.animeNameCn || '未知动漫' }}</span>
-            <span class="recent-eps">E{{ log.epStart }}-E{{ log.epEnd }}（{{ log.epCount }}集）</span>
+            <span class="recent-eps">{{ formatEpList(log) }}（{{ log.epCount }}集）</span>
           </div>
         </div>
       </div>
@@ -40,6 +40,7 @@
 <script setup>
 import { computed } from 'vue'
 import { CircleCheckFilled, InfoFilled } from '@element-plus/icons-vue'
+import { formatEpList } from '@/utils/date'
 
 const props = defineProps({
   todayStats: { type: Object, default: () => ({ watched: false, episodeCount: 0 }) },

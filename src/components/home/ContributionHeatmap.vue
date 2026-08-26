@@ -103,7 +103,7 @@
         <div v-if="dayLogs.length > 0">
           <div v-for="log in dayLogs" :key="log.id" class="day-log-item">
             <strong>{{ log.animeNameCn }}</strong>
-            <span>E{{ log.epStart }}-E{{ log.epEnd }} ({{ log.epCount }}集)</span>
+            <span>{{ formatEpList(log) }}（{{ log.epCount }}集）</span>
             <span v-if="log.notes" class="day-log-note">{{ log.notes }}</span>
           </div>
         </div>
@@ -116,7 +116,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
-import { HEAT_COLORS, getAvailableYears } from '@/utils/date'
+import { HEAT_COLORS, getAvailableYears, formatEpList } from '@/utils/date'
 
 const CELL_SIZE = 13
 const CELL_GAP = 3

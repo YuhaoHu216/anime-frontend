@@ -71,6 +71,22 @@ export function getAvailableYears() {
   return years
 }
 
+/**
+ * 格式化剧集集号：优先用 epNos（逗号分隔），无则从起止集展开为连续集号列表
+ * @param {{epNos?:string, epStart?:number, epEnd?:number}} log
+ * @returns {string} 如 "3,4,5"
+ */
+export function formatEpList(log) {
+  if (!log) return ''
+  if (log.epNos) return log.epNos
+  const start = Number(log.epStart)
+  const end = Number(log.epEnd)
+  if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) return ''
+  const nums = []
+  for (let i = start; i <= end; i++) nums.push(i)
+  return nums.join(',')
+}
+
 /** 从每日统计中推导有数据的年份列表（降序，供热力图年份下拉框使用） */
 export function getYearsWithData(dailyStats) {
   if (!dailyStats || dailyStats.length === 0) return []
