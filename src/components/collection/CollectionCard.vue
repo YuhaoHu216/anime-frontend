@@ -9,9 +9,9 @@
         <el-tag v-else size="small" type="info">私密</el-tag>
       </div>
     </div>
-    <div v-if="!collection.isDefault" class="card-actions" @click.stop>
+    <div class="card-actions" @click.stop>
       <el-button text type="primary" @click="$emit('edit', collection)">编辑</el-button>
-      <el-button text type="danger" @click="$emit('delete', collection)">删除</el-button>
+      <el-button v-if="!collection.isDefault" text type="danger" @click="$emit('delete', collection)">删除</el-button>
     </div>
   </div>
 </template>

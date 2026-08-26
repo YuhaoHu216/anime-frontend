@@ -1,8 +1,15 @@
 <template>
   <el-dialog :model-value="true" :title="isEdit ? '编辑收藏夹' : '新建收藏夹'" width="440px" @close="$emit('close')">
+    <el-alert
+      v-if="isDefaultCol"
+      type="info"
+      :closable="false"
+      title="默认收藏夹名称不可修改，仅可设置公开/私密"
+      style="margin-bottom: 16px"
+    />
     <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="名称" prop="name">
-        <el-input v-model="form.name" placeholder="收藏夹名称" />
+        <el-input v-model="form.name" placeholder="收藏夹名称" :disabled="isDefaultCol" />
       </el-form-item>
       <el-form-item label="描述" prop="description">
         <el-input v-model="form.description" type="textarea" :rows="2" placeholder="选填" />
@@ -28,7 +35,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 
 const props = defineProps({
@@ -38,6 +45,9 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close'])
+
+// 默认收藏夹：仅可设置公开/私密，名称不可修改
+const isDefaultCol = computed(() => props.isEdit && !!props.initialValues.isDefault)
 
 const formRef = ref(null)
 const submitting = ref(false)
