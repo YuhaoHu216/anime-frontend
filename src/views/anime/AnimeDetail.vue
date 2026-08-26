@@ -100,6 +100,9 @@
         </div>
       </div>
 
+      <!-- 评论区 -->
+      <CommentSection v-if="anime" :anime-id="anime.id" />
+
       <!-- 加入收藏弹窗 -->
       <el-dialog v-model="showAddCollection" title="加入收藏夹" width="400px">
         <el-select v-model="selectedCollection" placeholder="选择收藏夹" style="width:100%">
@@ -137,6 +140,7 @@ import { getFileUrl } from '@/api/file'
 import { formatSecondsToDuration } from '@/utils/duration'
 import { REVIEW_STATUS_MAP } from '@/utils/constants'
 import WatchLogForm from '@/components/watch/WatchLogForm.vue'
+import CommentSection from '@/components/anime/CommentSection.vue'
 
 const route = useRoute()
 const router = useRouter()

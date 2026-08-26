@@ -266,3 +266,16 @@ export function getRecentLogs(watchLogs, n = 5) {
     })
     .slice(0, n)
 }
+
+/**
+ * 格式化 ISO 时间为 yyyy-MM-dd HH:mm（24 小时制）
+ * @param {string} str - 如 2026-08-26T14:05:00
+ * @returns {string}
+ */
+export function formatDateTime(str) {
+  if (!str) return ''
+  const d = new Date(str)
+  if (Number.isNaN(d.getTime())) return str
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
