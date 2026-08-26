@@ -34,6 +34,7 @@
             :heatmap-data="heatmapData"
             :year="selectedYear"
             :loading="false"
+            :fetch-day-logs="fetchShareDayLogs"
             @year-change="handleYearChange"
           />
           <TodayStatus :today-stats="todayStats" :recent-logs="profile.recentLogs || []" :loading="false" />
@@ -73,7 +74,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { getShareProfile } from '@/api/share'
+import { getShareProfile, getShareLogsByDate } from '@/api/share'
 import { getFileUrl } from '@/api/file'
 import { buildHeatmapData, getYearDateRange, getTodayStats } from '@/utils/date'
 import StatCards from '@/components/home/StatCards.vue'
@@ -116,6 +117,11 @@ async function fetchData() {
 function handleYearChange(year) {
   selectedYear.value = year
   fetchData()
+}
+
+// 热力图点击：按日期拉取公开追番记录
+function fetchShareDayLogs(date) {
+  return getShareLogsByDate(route.params.account, date).then((r) => r.data || [])
 }
 
 onMounted(fetchData)

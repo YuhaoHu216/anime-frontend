@@ -17,3 +17,12 @@ export function getShareProfile(account, params) {
 export function getPublicCollectionItems(collectionId, params) {
   return request.get(`/share/collections/${collectionId}/items`, { params })
 }
+
+/**
+ * 按日期获取公开追番记录
+ * @param {string} account - 用户账号
+ * @param {string} date - 日期 yyyy-MM-dd
+ */
+export function getShareLogsByDate(account, date) {
+  return request.get(`/share/${account}/logs/date`, { params: { date } })
+}

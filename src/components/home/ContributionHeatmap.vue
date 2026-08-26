@@ -75,8 +75,9 @@
               >
                 <div
                   class="heatmap-cell"
-                  :class="{ future: !cell }"
+                  :class="{ future: !cell, clickable: isCellClickable(cell) }"
                   :style="{ backgroundColor: getCellColor(cell) }"
+                  @click="handleCellClick(cell)"
                 />
               </el-tooltip>
             </div>
@@ -96,11 +97,25 @@
         <span class="legend-text">多</span>
       </div>
     </el-card>
+
+    <!-- 当日追番记录弹窗 -->
+    <el-dialog v-model="dialogVisible" :title="`${selectedDate} 追番记录`" width="600px">
+      <div v-loading="dialogLoading" class="day-log-body">
+        <div v-if="dayLogs.length > 0">
+          <div v-for="log in dayLogs" :key="log.id" class="day-log-item">
+            <strong>{{ log.animeNameCn }}</strong>
+            <span>E{{ log.epStart }}-E{{ log.epEnd }} ({{ log.epCount }}集)</span>
+            <span v-if="log.notes" class="day-log-note">{{ log.notes }}</span>
+          </div>
+        </div>
+        <el-empty v-else description="当日暂无记录" />
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { HEAT_COLORS, getAvailableYears } from '@/utils/date'
 
@@ -114,7 +129,34 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   showRecent: { type: Boolean, default: false },
   availableYears: { type: Array, default: null },
+  // 按日期拉取当日记录的函数，契约：返回 Promise，resolve 已解包的日志数组；不传则格子不可点、无弹窗
+  fetchDayLogs: { type: Function, default: null },
 })
+
+// 当日追番记录弹窗
+const dialogVisible = ref(false)
+const selectedDate = ref('')
+const dayLogs = ref([])
+const dialogLoading = ref(false)
+
+// 仅当有记录且注入了数据源时可点击
+function isCellClickable(cell) {
+  return !!(cell && cell.count > 0 && props.fetchDayLogs)
+}
+
+async function handleCellClick(cell) {
+  if (!isCellClickable(cell) || dialogLoading.value) return
+  selectedDate.value = cell.date
+  dialogVisible.value = true
+  dialogLoading.value = true
+  try {
+    dayLogs.value = await props.fetchDayLogs(cell.date)
+  } catch {
+    dayLogs.value = []
+  } finally {
+    dialogLoading.value = false
+  }
+}
 
 const emit = defineEmits(['year-change'])
 
@@ -293,6 +335,10 @@ const gridWidth = computed(() => {
     cursor: default;
     outline: none;
   }
+
+  &.clickable {
+    cursor: pointer;
+  }
 }
 
 /* 图例 */
@@ -316,6 +362,24 @@ const gridWidth = computed(() => {
   border-radius: 2px;
   outline: 1px solid rgba(27, 31, 35, 0.06);
   outline-offset: -1px;
+}
+
+/* 当日追番记录弹窗 */
+.day-log-body {
+  min-height: 120px;
+}
+
+.day-log-item {
+  padding: 12px;
+  border-bottom: 1px solid #f5e6dc;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.day-log-note {
+  color: #9a8477;
+  font-size: 13px;
 }
 
 @media (max-width: 768px) {

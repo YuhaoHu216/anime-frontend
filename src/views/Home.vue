@@ -12,6 +12,7 @@
         :loading="loading"
         :show-recent="true"
         :available-years="availableYears"
+        :fetch-day-logs="fetchHomeDayLogs"
         @year-change="handleYearChange"
       />
       <TodayStatus :today-stats="todayStats" :recent-logs="recentLogs" :loading="loading" />
@@ -32,7 +33,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { getWatchStats, getRecentLogs } from '@/api/watch'
+import { getWatchStats, getRecentLogs, getWatchLogsByDate } from '@/api/watch'
 import {
   getYearDateRange,
   buildHeatmapData,
@@ -106,6 +107,11 @@ async function fetchData() {
 function handleYearChange(year) {
   selectedYear.value = year
   fetchData()
+}
+
+// 热力图点击：按日期拉取当日追番记录
+function fetchHomeDayLogs(date) {
+  return getWatchLogsByDate(date).then((r) => r.data || [])
 }
 
 // 登录后自动拉取数据
