@@ -9,7 +9,6 @@
               v-if="showRecent"
               :model-value="year"
               class="year-select"
-              size="small"
               @change="onRangeChange"
             >
               <el-option label="近一年" value="recent" />
@@ -245,7 +244,7 @@ const gridWidth = computed(() => {
 }
 
 .year-select {
-  width: 104px;
+  width: 112px;
 }
 
 /* 横向滚动容器 */
@@ -401,7 +400,7 @@ const gridWidth = computed(() => {
   }
 
   .year-select {
-    width: 96px;
+    width: 104px;
   }
 }
 </style>

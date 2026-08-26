@@ -34,6 +34,8 @@
             :heatmap-data="heatmapData"
             :year="selectedYear"
             :loading="false"
+            :show-recent="true"
+            :available-years="profile.availableYears"
             :fetch-day-logs="fetchShareDayLogs"
             @year-change="handleYearChange"
           />
@@ -85,7 +87,7 @@ const route = useRoute()
 const userStore = useUserStore()
 const loading = ref(false)
 const profile = ref(null)
-const selectedYear = ref(new Date().getFullYear())
+const selectedYear = ref('recent')
 const heatmapData = ref({ weeks: [], monthLabels: [] })
 
 const stats = computed(() => profile.value?.stats || {})
